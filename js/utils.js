@@ -3,6 +3,25 @@
 // Toast, Spinner, Helpers, Date Formatters
 // =============================================
 
+// ---- SAFE OUTPUT ----
+// Always run user-provided text through escapeHtml() before putting it in innerHTML.
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+// Only allow normal web links (blocks "javascript:" and other tricks). Returns an escaped string.
+function safeUrl(url) {
+  try {
+    const parsed = new URL(String(url || ""), window.location.href);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return escapeHtml(parsed.href);
+  } catch (e) { /* invalid URL */ }
+  return "#";
+}
+
 // ---- TOAST NOTIFICATIONS ----
 function showToast(message, type = "default", duration = 4000) {
   let container = document.getElementById("toast-container");
@@ -11,19 +30,29 @@ function showToast(message, type = "default", duration = 4000) {
     container.id = "toast-container";
     document.body.appendChild(container);
   }
-  const icons = { success: "✅", error: "❌", warning: "⚠️", default: "🔔" };
   const toast = document.createElement("div");
   toast.className = `toast ${type}`;
-  toast.innerHTML = `
-    <span class="toast-icon">${icons[type] || icons.default}</span>
-    <span>${message}</span>
-    <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
-  `;
+  toast.setAttribute("role", type === "error" ? "alert" : "status");
+  const text = document.createElement("span");
+  text.className = "toast-text";
+  text.textContent = message;
+  const close = document.createElement("button");
+  close.className = "toast-close";
+  close.type = "button";
+  close.setAttribute("aria-label", "Dismiss");
+  close.innerHTML = `<span class="i i-x"></span>`;
+  close.onclick = () => toast.remove();
+  toast.append(text, close);
   container.appendChild(toast);
   setTimeout(() => {
     toast.classList.add("fade-out");
     setTimeout(() => toast.remove(), 300);
   }, duration);
+}
+
+// ---- INLINE ALERTS ----
+function alertHtml(type, message) {
+  return `<div class="alert alert-${type}">${escapeHtml(message)}</div>`;
 }
 
 // ---- SPINNER ----
@@ -43,6 +72,19 @@ function hideSpinner() {
   if (overlay) overlay.style.display = "none";
 }
 
+// ---- LOAD ERRORS ----
+// requireAuth() rejects with a plain string while it redirects; that is not an error to show.
+function handleLoadError(err, containerId = null) {
+  if (typeof err === "string") return;
+  console.error(err);
+  const msg = err?.code === "permission-denied"
+    ? "You do not have permission to view this data."
+    : "Could not load data. Check your internet connection and refresh the page.";
+  const el = containerId && document.getElementById(containerId);
+  if (el) el.innerHTML = alertHtml("danger", msg);
+  else showToast(msg, "error", 6000);
+}
+
 // ---- MODAL HELPERS ----
 function openModal(id) {
   const el = document.getElementById(id);
@@ -52,34 +94,46 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (el) { el.classList.remove("show"); document.body.style.overflow = ""; }
 }
-// Close modal when clicking backdrop
+// Close modal when clicking the backdrop or pressing Escape
 document.addEventListener("click", (e) => {
-  if (e.target.classList.contains("modal-backdrop")) {
+  if (e.target.classList && e.target.classList.contains("modal-backdrop")) {
     e.target.classList.remove("show");
     document.body.style.overflow = "";
   }
 });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".modal-backdrop.show").forEach(m => m.classList.remove("show"));
+  document.body.style.overflow = "";
+});
 
 // ---- DATE / TIME HELPERS ----
+function toDate(timestamp) {
+  return timestamp?.toDate ? timestamp.toDate() : new Date(timestamp);
+}
 function formatDate(timestamp) {
   if (!timestamp) return "—";
-  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return toDate(timestamp).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 function formatDateTime(timestamp) {
   if (!timestamp) return "—";
-  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-  return date.toLocaleDateString("en-GB", {
+  return toDate(timestamp).toLocaleDateString("en-GB", {
     day: "numeric", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit"
   });
 }
+// Value for <input type="datetime-local"> in the user's own time zone
+function toDateTimeLocalValue(timestamp) {
+  if (!timestamp) return "";
+  const d = toDate(timestamp);
+  if (isNaN(d)) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 function formatRelativeTime(timestamp) {
   if (!timestamp) return "";
-  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-  const now = new Date();
-  const diffMs = now - date;
-  const diffMins = Math.floor(diffMs / 60000);
+  const date = toDate(timestamp);
+  const diffMins = Math.floor((new Date() - date) / 60000);
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
   if (diffMins < 1) return "Just now";
@@ -89,30 +143,25 @@ function formatRelativeTime(timestamp) {
   return formatDate(timestamp);
 }
 function getDeadlineStatus(deadlineTimestamp) {
-  if (!deadlineTimestamp) return { label: "No deadline", cls: "ok", icon: "" };
-  const deadline = deadlineTimestamp.toDate ? deadlineTimestamp.toDate() : new Date(deadlineTimestamp);
-  const now = new Date();
-  const diffMs = deadline - now;
+  if (!deadlineTimestamp) return { label: "No deadline", cls: "ok" };
+  const diffMs = toDate(deadlineTimestamp) - new Date();
   const diffHours = diffMs / 3600000;
   const diffDays = diffMs / 86400000;
-  if (diffMs < 0) return { label: "Deadline passed", cls: "passed", icon: "⏰" };
-  if (diffHours < 24) return { label: `Due in ${Math.floor(diffHours)}h`, cls: "urgent", icon: "🔴" };
-  if (diffDays < 3) return { label: `Due in ${Math.ceil(diffDays)}d`, cls: "soon", icon: "🟡" };
-  return { label: `Due ${formatDate(deadlineTimestamp)}`, cls: "ok", icon: "🟢" };
+  if (diffMs < 0) return { label: "Deadline passed", cls: "passed" };
+  if (diffHours < 24) return { label: `Due in ${Math.floor(diffHours)}h`, cls: "urgent" };
+  if (diffDays < 3) return { label: `Due in ${Math.ceil(diffDays)}d`, cls: "soon" };
+  return { label: `Due ${formatDate(deadlineTimestamp)}`, cls: "ok" };
 }
 function isLateSubmission(submissionTimestamp, deadlineTimestamp) {
   if (!deadlineTimestamp || !submissionTimestamp) return false;
-  const sub = submissionTimestamp.toDate ? submissionTimestamp.toDate() : new Date(submissionTimestamp);
-  const dead = deadlineTimestamp.toDate ? deadlineTimestamp.toDate() : new Date(deadlineTimestamp);
-  return sub > dead;
+  return toDate(submissionTimestamp) > toDate(deadlineTimestamp);
 }
 
 // ---- FILE HELPERS ----
+// Returns a small file-type label, e.g. PDF or DOCX (safe HTML)
 function getFileIcon(fileName) {
-  if (!fileName) return "📄";
-  const ext = fileName.split(".").pop().toLowerCase();
-  const icons = { pdf: "📕", doc: "📘", docx: "📘", ppt: "📙", pptx: "📙", xls: "📗", xlsx: "📗", jpg: "🖼️", jpeg: "🖼️", png: "🖼️", gif: "🖼️", txt: "📄", zip: "📦" };
-  return icons[ext] || "📄";
+  const ext = fileName && fileName.includes(".") ? fileName.split(".").pop().toUpperCase().slice(0, 4) : "FILE";
+  return `<span class="file-type">${escapeHtml(ext)}</span>`;
 }
 function formatFileSize(bytes) {
   if (!bytes) return "—";
@@ -120,28 +169,30 @@ function formatFileSize(bytes) {
   if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
   return (bytes / 1048576).toFixed(1) + " MB";
 }
-function validateFile(file, maxBytes) {
+function validateFile(file, maxBytes, allowedExtensions = null) {
   if (file.size > maxBytes) return { ok: false, msg: `File too large. Maximum allowed: ${maxBytes / 1048576}MB` };
+  if (allowedExtensions) {
+    const ext = "." + (file.name.split(".").pop() || "").toLowerCase();
+    const allowed = allowedExtensions.split(",").map(e => e.trim().toLowerCase());
+    if (!file.name.includes(".") || !allowed.includes(ext)) {
+      return { ok: false, msg: `This file type is not allowed. Allowed: ${allowed.join(", ")}` };
+    }
+  }
   return { ok: true };
 }
 
 // ---- STRING HELPERS ----
 function getInitials(name) {
   if (!name) return "?";
-  return name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+  return name.split(" ").filter(Boolean).map(n => n[0]).join("").toUpperCase().slice(0, 2) || "?";
 }
 function truncate(str, len = 60) {
   if (!str) return "";
   return str.length > len ? str.slice(0, len) + "…" : str;
 }
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.appendChild(document.createTextNode(str || ""));
-  return div.innerHTML;
-}
 
 // ---- SCORE HELPERS ----
-function getScoreClass(score, maxScore) {
+function getScoreClass(score, maxScore = 100) {
   if (score === null || score === undefined) return "";
   const pct = (score / maxScore) * 100;
   if (pct >= 70) return "high";
@@ -153,7 +204,7 @@ function getScoreClass(score, maxScore) {
 function formatLevel(level) {
   if (!level) return "—";
   const map = { "100": "100 Level", "200": "200 Level", "300": "300 Level", "400": "400 Level", "500": "500 Level", "Postgraduate": "Postgraduate", "PhD": "PhD" };
-  return map[level] || level;
+  return map[level] || String(level);
 }
 
 // ---- LOCAL STORAGE HELPERS ----
@@ -168,27 +219,25 @@ function debounce(fn, delay = 300) {
 }
 
 // ---- CONFIRM DIALOG ----
-function confirmAction(message, onConfirm) {
+function confirmAction(message, onConfirm, confirmLabel = "Delete") {
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop show";
   backdrop.innerHTML = `
-    <div class="modal" style="max-width:420px">
-      <div class="modal-header" style="background: linear-gradient(135deg, #c03030, #e04040)">
-        <h3 style="font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;color:#fff;margin:0">⚠️ Confirm Action</h3>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:15px;color:#3a4a6b;margin:0">${escapeHtml(message)}</p>
-      </div>
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header"><h3>Please confirm</h3></div>
+      <div class="modal-body"><p class="confirm-text"></p></div>
       <div class="modal-footer">
-        <button class="btn btn-outline" id="confirm-cancel">Cancel</button>
-        <button class="btn btn-danger" id="confirm-ok">Yes, Proceed</button>
+        <button type="button" class="btn btn-outline" data-act="cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" data-act="ok"></button>
       </div>
     </div>`;
+  backdrop.querySelector(".confirm-text").textContent = message;
+  backdrop.querySelector('[data-act="ok"]').textContent = confirmLabel;
   document.body.appendChild(backdrop);
   document.body.style.overflow = "hidden";
   const cleanup = () => { backdrop.remove(); document.body.style.overflow = ""; };
-  backdrop.querySelector("#confirm-cancel").onclick = cleanup;
-  backdrop.querySelector("#confirm-ok").onclick = () => { cleanup(); onConfirm(); };
+  backdrop.querySelector('[data-act="cancel"]').onclick = cleanup;
+  backdrop.querySelector('[data-act="ok"]').onclick = () => { cleanup(); onConfirm(); };
 }
 
 // ---- SEARCH FILTER ----
@@ -200,15 +249,25 @@ function filterBySearch(items, query, fields) {
 
 // ---- EXPORT TO CSV ----
 function exportToCSV(data, filename) {
-  if (!data.length) return showToast("No data to export", "warning");
+  if (!data.length) { showToast("No data to export", "warning"); return false; }
   const headers = Object.keys(data[0]);
-  const rows = data.map(row => headers.map(h => `"${(row[h] ?? "").toString().replace(/"/g, '""')}"`).join(","));
-  const csv = [headers.join(","), ...rows].join("\n");
-  const blob = new Blob([csv], { type: "text/csv" });
+  const cell = (value) => {
+    let s = (value ?? "").toString();
+    // Stop spreadsheet apps from running text that starts with = + - @ as a formula
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+  const rows = data.map(row => headers.map(h => cell(row[h])).join(","));
+  const csv = "﻿" + [headers.map(cell).join(","), ...rows].join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename + ".csv";
-  a.click(); URL.revokeObjectURL(url);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }
 
 // ---- NOTIFICATION BADGE UPDATE ----
@@ -220,11 +279,12 @@ function updateNotifBadge(count) {
 }
 
 export {
-  showToast, showSpinner, hideSpinner,
+  escapeHtml, safeUrl, alertHtml,
+  showToast, showSpinner, hideSpinner, handleLoadError,
   openModal, closeModal,
-  formatDate, formatDateTime, formatRelativeTime, getDeadlineStatus, isLateSubmission,
+  formatDate, formatDateTime, toDateTimeLocalValue, formatRelativeTime, getDeadlineStatus, isLateSubmission,
   getFileIcon, formatFileSize, validateFile,
-  getInitials, truncate, escapeHtml,
+  getInitials, truncate,
   getScoreClass, formatLevel,
   saveLocal, loadLocal, removeLocal,
   debounce, confirmAction, filterBySearch, exportToCSV, updateNotifBadge

@@ -3,12 +3,14 @@
 // University of Calabar Academic Portal
 // =============================================
 // Firebase handles: Auth + Firestore database
-// Cloudinary handles: All file uploads (FREE)
-// No Firebase Storage needed — no card needed!
+// Cloudinary handles: file uploads
+//
+// This web config is public by design. What keeps the data safe is
+// firestore.rules — keep the rules in the Firebase Console up to date.
 // =============================================
 
 // ---- FIREBASE CONFIG ----
-// Get from: Firebase Console → Project Settings → Your Apps → Web
+// From: Firebase Console → Project Settings → Your Apps → Web
 const firebaseConfig = {
   apiKey: "AIzaSyCiIydeKKCrtr9RbX2J_WB0as_eoGk68ks",
   authDomain: "acadportal-app.firebaseapp.com",
@@ -19,18 +21,13 @@ const firebaseConfig = {
 };
 
 // ---- PROFESSOR CONFIG ----
-// Paste the UID from Firebase Auth → Users tab
+// The UID from Firebase Auth → Users. Must match the UID in firestore.rules.
 const PROFESSOR_UID = "kDqtQszCQpeu0TfurPKvXdnOcTD2";
-const PROFESSOR_EMAIL = "omoogun.ajayi@gmail.com";
 
 // ---- CLOUDINARY CONFIG ----
-// Get from: cloudinary.com → Dashboard (top left)
-// Free account — no card required
 const CLOUDINARY_CLOUD_NAME = "dbz4ebuqc";
-// e.g. "dxyz123abc"
-
-// This is the upload preset name you created in Cloudinary
-// Settings → Upload → Upload presets → set to Unsigned mode
+// Unsigned upload preset (Cloudinary → Settings → Upload → Upload presets).
+// Restrict its allowed formats and max file size in the Cloudinary console.
 const CLOUDINARY_UPLOAD_PRESET = "acadportal_uploads";
 
 // ---- APP CONSTANTS ----
@@ -50,11 +47,9 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// No Firebase Storage import needed — Cloudinary handles all files
-
 export {
   app, auth, db,
-  PROFESSOR_UID, PROFESSOR_EMAIL,
+  PROFESSOR_UID,
   APP_NAME, UNIVERSITY,
   MAX_FILE_SIZE_BYTES, MAX_FILE_SIZE_MB,
   ALLOWED_FILE_EXTENSIONS, LEVELS,

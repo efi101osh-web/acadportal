@@ -4,164 +4,152 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lecture Notes — AcadPortal Student</title>
-  <link rel="stylesheet" href="../css/main.css" />
-  <link rel="stylesheet" href="../css/student.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/main.css?v=2" />
+  <link rel="stylesheet" href="../css/student.css?v=2" />
 </head>
 <body>
   <div id="toast-container"></div>
+  <div id="spinner-overlay" class="spinner-overlay" style="display:none"><div class="spinner"></div></div>
+
   <div class="student-layout">
-    <!-- SIDEBAR (same structure — included via JS below) -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <a href="dashboard.html" class="sidebar-brand">
-          <div class="sidebar-brand-icon">A</div>
-          <span class="sidebar-brand-text">Acad<em>Portal</em></span>
-        </a>
-        <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+        <a href="dashboard.html" class="sidebar-brand"><span class="sidebar-brand-icon">A</span><span class="sidebar-brand-text">AcadPortal</span></a>
+        <button class="sidebar-toggle" type="button" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar"><span class="i i-chevron-left"></span></button>
       </div>
       <div class="sidebar-user">
-        <div class="sidebar-avatar" id="sidebar-avatar">?</div>
+        <div class="sidebar-avatar" id="sidebar-avatar">–</div>
         <div class="sidebar-user-info">
-          <div class="name" id="sidebar-name">Loading...</div>
-          <div class="level" id="sidebar-level">— Level</div>
+          <div class="name" id="sidebar-name">Loading…</div>
+          <div class="level" id="sidebar-level">&nbsp;</div>
         </div>
       </div>
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" aria-label="Main">
         <div class="nav-section-label">Main</div>
-        <a href="dashboard.html" class="nav-link" data-title="Dashboard"><span class="nav-icon">🏠</span><span class="nav-text">Dashboard</span></a>
-        <a href="notes.html" class="nav-link active" data-title="Notes"><span class="nav-icon">📚</span><span class="nav-text">Lecture Notes</span></a>
-        <a href="assignments.html" class="nav-link" data-title="Assignments"><span class="nav-icon">📝</span><span class="nav-text">Assignments</span></a>
-        <div class="nav-section-label">My Records</div>
-        <a href="submissions.html" class="nav-link" data-title="Submissions"><span class="nav-icon">📤</span><span class="nav-text">My Submissions</span></a>
-        <a href="scores.html" class="nav-link" data-title="Scores"><span class="nav-icon">🎯</span><span class="nav-text">My Scores</span></a>
+        <a href="dashboard.html" class="nav-link" data-title="Dashboard"><span class="i i-dashboard"></span><span class="nav-text">Dashboard</span></a>
+        <a href="notes.html" class="nav-link active" data-title="Lecture notes" aria-current="page"><span class="i i-file"></span><span class="nav-text">Lecture notes</span></a>
+        <a href="assignments.html" class="nav-link" data-title="Assignments"><span class="i i-clipboard"></span><span class="nav-text">Assignments</span></a>
+        <div class="nav-section-label">My records</div>
+        <a href="submissions.html" class="nav-link" data-title="My submissions"><span class="i i-inbox"></span><span class="nav-text">My submissions</span></a>
+        <a href="scores.html" class="nav-link" data-title="My scores"><span class="i i-chart"></span><span class="nav-text">My scores</span></a>
         <div class="nav-section-label">Account</div>
-        <a href="notifications.html" class="nav-link" data-title="Notifications"><span class="nav-icon">🔔</span><span class="nav-text">Notifications</span><span class="nav-badge" id="nav-notif-count" style="display:none">0</span></a>
-        <a href="profile.html" class="nav-link" data-title="Profile"><span class="nav-icon">👤</span><span class="nav-text">My Profile</span></a>
+        <a href="notifications.html" class="nav-link" data-title="Notifications"><span class="i i-bell"></span><span class="nav-text">Notifications</span><span class="nav-badge" id="nav-notif-count" style="display:none">0</span></a>
+        <a href="profile.html" class="nav-link" data-title="My profile"><span class="i i-user"></span><span class="nav-text">My profile</span></a>
       </nav>
       <div class="sidebar-bottom">
-        <button class="sidebar-logout" onclick="handleLogout()"><span class="nav-icon">🚪</span><span>Logout</span></button>
+        <button class="sidebar-logout" type="button" onclick="handleLogout()"><span class="i i-logout"></span><span>Log out</span></button>
       </div>
     </aside>
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
 
-    <main class="student-main" id="student-main">
-      <div class="student-topbar">
+    <main class="student-main">
+      <header class="student-topbar">
         <div class="topbar-left">
-          <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
-          <span class="topbar-page-title">Lecture Notes</span>
+          <button class="mobile-menu-btn" type="button" onclick="openMobileSidebar()" aria-label="Open menu"><span class="i i-menu"></span></button>
+          <span class="topbar-page-title">Lecture notes</span>
         </div>
         <div class="topbar-right">
-          <button class="topbar-notif-btn" onclick="window.location.href='notifications.html'">🔔<span class="notif-count" id="notif-count" style="display:none">0</span></button>
-          <div class="topbar-avatar" id="topbar-avatar" onclick="window.location.href='profile.html'">?</div>
+          <a href="notifications.html" class="topbar-notif-btn" title="Notifications" aria-label="Notifications"><span class="i i-bell"></span><span class="notif-count" id="notif-count" style="display:none">0</span></a>
+          <a href="profile.html" class="topbar-avatar" id="topbar-avatar" title="My profile">–</a>
         </div>
-      </div>
+      </header>
 
       <div class="student-content">
-        <h2 class="section-title">📚 Lecture Notes</h2>
-
-        <!-- Filter row -->
-        <div class="filter-row">
-          <div class="search-bar" style="flex:1;max-width:340px">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="search-input" class="form-control" placeholder="Search notes..." oninput="filterNotes()" />
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Lecture notes</h1>
+            <p class="page-subtitle" id="notes-subtitle">Notes uploaded for your level.</p>
           </div>
-          <select id="filter-course" class="form-control" onchange="filterNotes()">
-            <option value="">All Courses</option>
-          </select>
-          <span id="notes-count" class="text-muted" style="font-size:13px;font-weight:600"></span>
         </div>
 
-        <div id="notes-container">
-          <div class="text-center" style="padding:60px"><div class="spinner-inline"></div> <p style="margin-top:12px;color:var(--text-muted)">Loading notes...</p></div>
+        <div class="filter-row">
+          <div class="search-bar">
+            <span class="i i-search"></span>
+            <input type="search" id="search-input" class="form-control" placeholder="Search notes" oninput="filterNotes()" aria-label="Search notes" />
+          </div>
+          <select id="filter-course" class="form-control" onchange="filterNotes()" aria-label="Filter by course">
+            <option value="">All courses</option>
+          </select>
+          <span id="notes-count" class="filter-count"></span>
         </div>
+
+        <div id="notes-container"><div class="loading-block"><span class="spinner-inline"></span><p class="mt-1">Loading notes…</p></div></div>
       </div>
     </main>
   </div>
 
   <script type="module">
-    import { requireAuth, logoutUser, getUserProfile } from "../js/auth.js";
-    import { getNotesForStudent, recordNoteDownload } from "../js/student.js";
-    import { getUnreadCount, updateNotifBadge } from "../js/notifications.js";
-    import { showToast, formatDate, getFileIcon, formatFileSize, getInitials, formatLevel } from "../js/utils.js";
+    import { requireAuth } from "../js/auth.js?v=2";
+    import { setupStudentShell, loadStudentProfile, refreshUnreadBadge } from "../js/layout.js?v=2";
+    import { getNotesForStudent, recordNoteDownload } from "../js/student.js?v=2";
+    import { formatDate, getFileIcon, formatFileSize, formatLevel, escapeHtml, safeUrl, handleLoadError } from "../js/utils.js?v=2";
 
-    let allNotes = [], profile = null, currentUser = null;
+    setupStudentShell();
+    let allNotes = [], profile = null;
 
     async function init() {
       try {
-        currentUser = await requireAuth("student");
-        profile = await getUserProfile(currentUser.uid);
-        if (!profile) { window.location.href = "/student/login.html"; return; }
-        
-        document.getElementById("sidebar-name").textContent = profile.fullName;
-        document.getElementById("sidebar-level").textContent = formatLevel(profile.level);
-        const initials = getInitials(profile.fullName);
-        document.getElementById("sidebar-avatar").textContent = initials;
-        document.getElementById("topbar-avatar").textContent = initials;
-
-        const count = await getUnreadCount(currentUser.uid, profile.level);
-        updateNotifBadge(count);
-
+        const currentUser = await requireAuth("student");
+        profile = await loadStudentProfile(currentUser);
+        document.getElementById("notes-subtitle").textContent = `Notes uploaded for ${formatLevel(profile.level)}.`;
+        refreshUnreadBadge(currentUser.uid, profile.level);
         allNotes = await getNotesForStudent(profile.level);
         populateCourseFilter();
         renderNotes(allNotes);
-      } catch(e) {}
+      } catch (e) { handleLoadError(e, "notes-container"); }
     }
 
     function populateCourseFilter() {
-      const courses = [...new Set(allNotes.map(n => n.courseCode))].sort();
       const sel = document.getElementById("filter-course");
-      courses.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
+      [...new Set(allNotes.map(n => n.courseCode))].sort().forEach(c => {
+        const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o);
+      });
     }
 
     function renderNotes(notes) {
       document.getElementById("notes-count").textContent = `${notes.length} note${notes.length !== 1 ? "s" : ""}`;
       const container = document.getElementById("notes-container");
       if (!notes.length) {
-        container.innerHTML = `<div class="empty-state"><span class="empty-icon">📚</span><h4>No notes found</h4><p>No lecture notes have been uploaded for ${formatLevel(profile.level)} yet. Check back soon.</p></div>`;
+        container.innerHTML = `<div class="card"><div class="empty-state"><span class="empty-icon"><span class="i i-file"></span></span><h4>No notes found</h4><p>No lecture notes have been uploaded for ${escapeHtml(formatLevel(profile.level))} yet. Check back soon.</p></div></div>`;
         return;
       }
       container.innerHTML = `<div class="items-grid">${notes.map(n => `
         <div class="item-card">
           <div class="item-card-header">
-            <h4>${n.title}</h4>
-            <span class="badge badge-navy">${n.courseCode}</span>
+            <h4>${escapeHtml(n.title)}</h4>
+            <span class="badge badge-navy">${escapeHtml(n.courseCode)}</span>
           </div>
-          ${n.description ? `<p class="item-card-desc">${n.description}</p>` : ""}
+          ${n.description ? `<p class="item-card-desc">${escapeHtml(n.description)}</p>` : ""}
           <div class="item-card-meta">
-            <span>${getFileIcon(n.fileName)} ${n.isLink ? "External Link" : (n.fileName || "File")}</span>
-            ${n.fileSize ? `<span>📦 ${formatFileSize(n.fileSize)}</span>` : ""}
-            <span>📅 ${formatDate(n.createdAt)}</span>
-            <span>⬇ ${n.downloadCount || 0} downloads</span>
+            <span>${n.isLink ? `<span class="file-type">LINK</span> External link` : `${getFileIcon(n.fileName)} ${escapeHtml(n.fileName || "File")}`}</span>
+            ${n.fileSize ? `<span>${formatFileSize(n.fileSize)}</span>` : ""}
+            <span>${formatDate(n.createdAt)}</span>
+            <span>${Number(n.downloadCount) || 0} downloads</span>
           </div>
           <div class="item-card-footer">
-            <span class="badge badge-gold">📚 ${formatLevel(n.level)}</span>
+            <span class="badge badge-neutral">${escapeHtml(formatLevel(n.level))}</span>
             ${n.fileUrl
-              ? `<a href="${n.fileUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" onclick="trackDownload('${n.id}')">
-                  ${n.isLink ? "🔗 Open Link" : "⬇ Download"}
-                </a>`
-              : `<span class="text-muted" style="font-size:12px">No file attached</span>`
-            }
+              ? `<a href="${safeUrl(n.fileUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" onclick="trackDownload('${escapeHtml(n.id)}')"><span class="i ${n.isLink ? "i-link" : "i-download"}"></span>${n.isLink ? "Open link" : "Download"}</a>`
+              : `<span class="text-muted" style="font-size:13px">No file attached</span>`}
           </div>
         </div>`).join("")}</div>`;
     }
 
-    window.filterNotes = function() {
+    window.filterNotes = function () {
       const query = document.getElementById("search-input").value.toLowerCase();
       const course = document.getElementById("filter-course").value;
       let filtered = allNotes;
-      if (query) filtered = filtered.filter(n => n.title.toLowerCase().includes(query) || n.courseCode.toLowerCase().includes(query) || (n.description || "").toLowerCase().includes(query));
+      if (query) filtered = filtered.filter(n => ["title", "courseCode", "description"].some(k => (n[k] || "").toLowerCase().includes(query)));
       if (course) filtered = filtered.filter(n => n.courseCode === course);
       renderNotes(filtered);
     };
 
-    window.trackDownload = async function(noteId) {
-      try { await recordNoteDownload(noteId); } catch(e) {}
+    window.trackDownload = async function (noteId) {
+      try { await recordNoteDownload(noteId); } catch (e) { /* counting is optional */ }
     };
-
-    window.handleLogout = async function() { await logoutUser(); window.location.href = "/student/login.html"; };
-    window.toggleSidebar = () => document.getElementById("sidebar").classList.toggle("collapsed");
-    window.openMobileSidebar = () => { document.getElementById("sidebar").classList.add("mobile-open"); document.getElementById("sidebar-overlay").style.display = "block"; };
-    window.closeMobileSidebar = () => { document.getElementById("sidebar").classList.remove("mobile-open"); document.getElementById("sidebar-overlay").style.display = "none"; };
 
     init();
   </script>

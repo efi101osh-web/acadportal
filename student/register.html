@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Register — AcadPortal</title>
-  <link rel="stylesheet" href="../css/main.css" />
-  <link rel="stylesheet" href="../css/auth.css" />
+  <title>Create Account — AcadPortal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/main.css?v=2" />
+  <link rel="stylesheet" href="../css/auth.css?v=2" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -13,152 +16,129 @@
 
   <main class="auth-page">
     <div class="auth-card register-card">
-      <!-- LEFT: Registration form -->
-      <div class="auth-left-scroll">
-        <div class="auth-logo">
-          <div class="logo-icon">A</div>
-          <span>Acad<em>Portal</em></span>
-        </div>
-        
-        <h1 class="auth-title">Create Account</h1>
-        <p class="auth-subtitle">Register to access your student portal</p>
-        
-        <div id="alert-area"></div>
-        
-        <div class="register-grid">
-          <div class="form-group">
-            <label class="form-label">Full Name *</label>
-            <div class="input-icon-wrap">
-              <span class="icon">👤</span>
-              <input type="text" id="fullName" class="form-control" placeholder="e.g. John Obi Ugwu" />
+      <div class="auth-left scroll">
+        <a href="../index.html" class="brand"><span class="brand-mark">A</span><span>AcadPortal<span class="brand-sub">University of Calabar</span></span></a>
+        <h1 class="auth-title">Create your student account</h1>
+        <p class="auth-subtitle">Register once to access notes, assignments and your scores.</p>
+        <div id="alert-area" aria-live="polite"></div>
+
+        <form id="register-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="fullName">Full name</label>
+              <div class="input-icon-wrap">
+                <span class="i i-user"></span>
+                <input type="text" id="fullName" class="form-control" placeholder="e.g. John Obi Ugwu" autocomplete="name" />
+              </div>
+              <div class="form-error" id="err-name"></div>
             </div>
-            <div class="form-error" id="err-name"></div>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Matric Number *</label>
-            <div class="input-icon-wrap">
-              <span class="icon">🔖</span>
-              <input type="text" id="matricNumber" class="form-control" placeholder="e.g. UCC/2024/001" />
+            <div class="form-group">
+              <label class="form-label" for="matricNumber">Matric number</label>
+              <div class="input-icon-wrap">
+                <span class="i i-hash"></span>
+                <input type="text" id="matricNumber" class="form-control" placeholder="e.g. UCC/2024/001" autocomplete="off" />
+              </div>
+              <div class="form-error" id="err-matric"></div>
             </div>
-            <div class="form-error" id="err-matric"></div>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Email Address *</label>
-            <div class="input-icon-wrap">
-              <span class="icon">✉️</span>
-              <input type="email" id="email" class="form-control" placeholder="your@email.com" autocomplete="email" />
+            <div class="form-group">
+              <label class="form-label" for="email">Email address</label>
+              <div class="input-icon-wrap">
+                <span class="i i-mail"></span>
+                <input type="email" id="email" class="form-control" placeholder="you@example.com" autocomplete="email" />
+              </div>
+              <div class="form-error" id="err-email"></div>
             </div>
-            <div class="form-error" id="err-email"></div>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Department *</label>
-            <div class="input-icon-wrap">
-              <span class="icon">🏛️</span>
-              <input type="text" id="department" class="form-control" placeholder="e.g. Computer Science" />
+            <div class="form-group">
+              <label class="form-label" for="department">Department</label>
+              <div class="input-icon-wrap">
+                <span class="i i-building"></span>
+                <input type="text" id="department" class="form-control" placeholder="e.g. Computer Science" />
+              </div>
+              <div class="form-error" id="err-dept"></div>
             </div>
-            <div class="form-error" id="err-dept"></div>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Level *</label>
-            <select id="level" class="form-control">
-              <option value="">-- Select your level --</option>
-              <option value="100">100 Level</option>
-              <option value="200">200 Level</option>
-              <option value="300">300 Level</option>
-              <option value="400">400 Level</option>
-              <option value="500">500 Level</option>
-              <option value="Postgraduate">Postgraduate</option>
-              <option value="PhD">PhD</option>
-            </select>
-            <div class="form-error" id="err-level"></div>
-          </div>
-          
-          <div class="form-group">
-            <!-- Empty space for grid alignment -->
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Password *</label>
-            <div class="input-icon-wrap">
-              <span class="icon">🔒</span>
-              <input type="password" id="password" class="form-control" placeholder="Min 6 characters" autocomplete="new-password" />
+            <div class="form-group">
+              <label class="form-label" for="level">Level</label>
+              <select id="level" class="form-control">
+                <option value="">Select your level</option>
+                <option value="100">100 Level</option>
+                <option value="200">200 Level</option>
+                <option value="300">300 Level</option>
+                <option value="400">400 Level</option>
+                <option value="500">500 Level</option>
+                <option value="Postgraduate">Postgraduate</option>
+                <option value="PhD">PhD</option>
+              </select>
+              <div class="form-error" id="err-level"></div>
             </div>
-            <div class="form-hint">At least 6 characters</div>
-            <div class="form-error" id="err-pwd"></div>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Confirm Password *</label>
-            <div class="input-icon-wrap">
-              <span class="icon">🔒</span>
-              <input type="password" id="confirmPassword" class="form-control" placeholder="Re-enter your password" />
+            <div class="form-group" aria-hidden="true"></div>
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <div class="input-icon-wrap">
+                <span class="i i-lock"></span>
+                <input type="password" id="password" class="form-control" placeholder="At least 6 characters" autocomplete="new-password" />
+              </div>
+              <div class="form-error" id="err-pwd"></div>
             </div>
-            <div class="form-error" id="err-cpwd"></div>
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirm password</label>
+              <div class="input-icon-wrap">
+                <span class="i i-lock"></span>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Re-enter your password" autocomplete="new-password" />
+              </div>
+              <div class="form-error" id="err-cpwd"></div>
+            </div>
           </div>
-        </div>
-        
-        <div class="show-password-wrap" style="margin-bottom:20px">
-          <input type="checkbox" id="show-pwd" onchange="togglePasswords()" />
-          <label for="show-pwd">Show passwords</label>
-        </div>
-        
-        <button class="btn btn-primary btn-block btn-lg" id="register-btn" onclick="handleRegister()">
-          🎓 Create My Account
-        </button>
-        
-        <div class="auth-footer-link">
-          Already have an account? <a href="login.html">Log in here</a>
-        </div>
-        <div class="auth-footer-link" style="margin-top:8px">
-          <a href="../index.html" style="color:var(--text-muted);font-size:12px">← Back to Home</a>
-        </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="show-pwd" />
+            <label for="show-pwd">Show passwords</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="register-btn">Create account</button>
+        </form>
+
+        <div class="auth-footer-link">Already have an account? <a href="login.html">Sign in</a></div>
+        <a href="../index.html" class="auth-back"><span class="i i-chevron-left"></span>Back to home</a>
       </div>
-      
-      <!-- RIGHT: Brand panel -->
-      <div class="auth-right">
-        <div class="auth-brand">
-          <div class="auth-brand-logo">
-            <span class="logo-letter">A</span>
-          </div>
-          <h2>Acad<span>Portal</span></h2>
-          <p class="univ-name">University of Calabar<br/>Student Registration</p>
-          <p class="auth-brand-desc">
-            Your professor has invited you to join AcadPortal. Fill in your details to get access to notes, assignments and your scores.
-          </p>
-          <a href="../index.html" class="auth-home-btn">🏠 Home</a>
-          <div class="auth-features">
-            <div class="auth-feature-item">One-time registration</div>
-            <div class="auth-feature-item">Access notes for your level only</div>
-            <div class="auth-feature-item">Submit assignments securely</div>
-            <div class="auth-feature-item">Get grades in real-time</div>
-          </div>
-        </div>
-      </div>
+
+      <aside class="auth-right">
+        <p class="eyebrow">Student registration</p>
+        <h2>Join your course on AcadPortal</h2>
+        <p>Fill in your details exactly as they appear in your university records. Your professor uses them to identify your work.</p>
+        <ul class="auth-features">
+          <li><span class="i i-check"></span>One-time registration</li>
+          <li><span class="i i-check"></span>Notes for your level only</li>
+          <li><span class="i i-check"></span>Private, secure submissions</li>
+          <li><span class="i i-check"></span>Grades as soon as they are saved</li>
+        </ul>
+      </aside>
     </div>
   </main>
 
   <script type="module">
-    import { registerStudent, redirectIfLoggedIn } from "../js/auth.js";
-    import { showToast, showSpinner, hideSpinner } from "../js/utils.js";
+    import { registerStudent, redirectIfLoggedIn } from "../js/auth.js?v=2";
+    import { showToast, showSpinner, hideSpinner, alertHtml } from "../js/utils.js?v=2";
 
-    redirectIfLoggedIn(false);
+    const alertArea = document.getElementById("alert-area");
+    if (new URLSearchParams(window.location.search).has("incomplete")) {
+      alertArea.innerHTML = alertHtml("warning", "Your account was created but your student profile was not saved. Fill in this form again with the same email and password to finish registering.");
+    } else {
+      redirectIfLoggedIn();
+    }
 
-    window.togglePasswords = function() {
-      const type = document.getElementById("show-pwd").checked ? "text" : "password";
+    document.getElementById("show-pwd").addEventListener("change", (e) => {
+      const type = e.target.checked ? "text" : "password";
       document.getElementById("password").type = type;
       document.getElementById("confirmPassword").type = type;
-    };
+    });
 
-    window.handleRegister = async function() {
-      const alertArea = document.getElementById("alert-area");
+    const btn = document.getElementById("register-btn");
+
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
       alertArea.innerHTML = "";
-
-      const fields = ["err-name", "err-matric", "err-email", "err-dept", "err-level", "err-pwd", "err-cpwd"];
-      fields.forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove("show"); });
+      document.querySelectorAll(".form-error").forEach(el => el.classList.remove("show"));
 
       const fullName = document.getElementById("fullName").value.trim();
       const matricNumber = document.getElementById("matricNumber").value.trim();
@@ -174,36 +154,33 @@
       if (!fullName || fullName.length < 3) showErr("err-name", "Enter your full name (at least 3 characters)");
       if (!matricNumber || matricNumber.length < 3) showErr("err-matric", "Enter a valid matric number");
       if (!email || !email.includes("@")) showErr("err-email", "Enter a valid email address");
-      if (!department || department.length < 2) showErr("err-dept", "Enter your department name");
+      if (!department || department.length < 2) showErr("err-dept", "Enter your department");
       if (!level) showErr("err-level", "Select your level");
       if (!password || password.length < 6) showErr("err-pwd", "Password must be at least 6 characters");
       if (password !== confirmPassword) showErr("err-cpwd", "Passwords do not match");
-
       if (!valid) return;
 
-      const btn = document.getElementById("register-btn");
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-inline"></span> Creating your account...`;
+      btn.innerHTML = `<span class="spinner-inline"></span> Creating your account…`;
       showSpinner();
 
       try {
         await registerStudent({ fullName, email, password, matricNumber, department, level });
-        hideSpinner();
-        showToast("Account created successfully! Welcome to AcadPortal.", "success");
-        alertArea.innerHTML = `<div class="alert alert-success">✅ Account created! Redirecting to your dashboard...</div>`;
-        setTimeout(() => { window.location.href = "/student/dashboard.html"; }, 1500);
+        showToast("Account created. Welcome to AcadPortal.", "success");
+        alertArea.innerHTML = alertHtml("success", "Account created. Opening your dashboard…");
+        setTimeout(() => { window.location.href = "/student/dashboard.html"; }, 1000);
       } catch (err) {
         hideSpinner();
         btn.disabled = false;
-        btn.innerHTML = `🎓 Create My Account`;
+        btn.textContent = "Create account";
         let msg = err.message || "Registration failed. Please try again.";
-        if (err.code === "auth/email-already-in-use") msg = "This email is already registered. Try logging in instead.";
+        if (err.code === "auth/email-already-in-use") msg = "This email is already registered. Try signing in instead.";
         if (err.code === "auth/weak-password") msg = "Password is too weak. Use at least 6 characters.";
-        alertArea.innerHTML = `<div class="alert alert-danger">❌ ${msg}</div>`;
+        if (err.code === "auth/invalid-email") msg = "Enter a valid email address.";
+        if (err.code === "auth/network-request-failed") msg = "Network error. Check your internet connection.";
+        alertArea.innerHTML = alertHtml("danger", msg);
       }
-    };
-
-    document.addEventListener("keydown", (e) => { if (e.key === "Enter") window.handleRegister(); });
+    });
   </script>
 </body>
 </html>

@@ -3,8 +3,7 @@
 // Login, Register, Password Reset, Auth Guard
 // =============================================
 
-import { auth, db, PROFESSOR_UID, LEVELS } from "./firebase-config.js";
-import { showToast, showSpinner, hideSpinner } from "./utils.js";
+import { auth, db, PROFESSOR_UID, LEVELS } from "./firebase-config.js?v=2";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -22,7 +21,7 @@ import {
 // =============================================
 function requireAuth(role = "any") {
   return new Promise((resolve, reject) => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       unsubscribe();
       if (!user) {
         window.location.href = role === "professor" ? "/professor/login.html" : "/student/login.html";
@@ -30,8 +29,7 @@ function requireAuth(role = "any") {
         return;
       }
       if (role === "professor" && user.uid !== PROFESSOR_UID) {
-        showToast("Access denied. Professor only.", "error");
-        window.location.href = "/student/login.html";
+        window.location.href = "/student/dashboard.html";
         reject("Not professor");
         return;
       }
@@ -51,7 +49,6 @@ function requireAuth(role = "any") {
 async function registerStudent(formData) {
   const { fullName, email, password, matricNumber, department, level } = formData;
 
-  // Validation
   if (!fullName || fullName.trim().length < 3) throw new Error("Full name must be at least 3 characters.");
   if (!email || !email.includes("@")) throw new Error("Enter a valid email address.");
   if (!password || password.length < 6) throw new Error("Password must be at least 6 characters.");
@@ -59,11 +56,27 @@ async function registerStudent(formData) {
   if (!department || department.trim().length < 2) throw new Error("Enter your department.");
   if (!level || !LEVELS.includes(level)) throw new Error("Select a valid level.");
 
-  // Create Firebase Auth account
-  const userCred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  let userCred;
+  try {
+    userCred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  } catch (err) {
+    if (err.code !== "auth/email-already-in-use") throw err;
+    // An earlier sign-up may have created the login but not the profile.
+    // If the password matches and there is no profile yet, finish that sign-up.
+    try {
+      userCred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch (e) {
+      throw err;
+    }
+    const existing = await getDoc(doc(db, "users", userCred.user.uid));
+    if (existing.exists() || userCred.user.uid === PROFESSOR_UID) {
+      await signOut(auth);
+      throw err;
+    }
+  }
   const uid = userCred.user.uid;
 
-  // Save student profile to Firestore
+  // Wait for the profile to be saved before the page moves on
   await setDoc(doc(db, "users", uid), {
     uid,
     role: "student",
@@ -88,13 +101,11 @@ async function loginUser(email, password) {
   const userCred = await signInWithEmailAndPassword(auth, email.trim(), password);
   const user = userCred.user;
 
-  // Update last login
   if (user.uid !== PROFESSOR_UID) {
     try {
       await setDoc(doc(db, "users", user.uid), { lastLogin: serverTimestamp() }, { merge: true });
-    } catch (e) {}
+    } catch (e) { /* not important */ }
   }
-
   return user;
 }
 
@@ -124,15 +135,14 @@ async function getUserProfile(uid) {
 
 // =============================================
 // REDIRECT IF ALREADY LOGGED IN
+// Checks once when the page opens. It stops listening afterwards, so it
+// cannot jump away in the middle of a login or registration on this page.
 // =============================================
-function redirectIfLoggedIn(isProfessorPage = false) {
-  onAuthStateChanged(auth, (user) => {
+function redirectIfLoggedIn() {
+  const unsubscribe = onAuthStateChanged(auth, (user) => {
+    unsubscribe();
     if (!user) return;
-    if (user.uid === PROFESSOR_UID) {
-      window.location.href = "/professor/dashboard.html";
-    } else {
-      window.location.href = "/student/dashboard.html";
-    }
+    window.location.href = user.uid === PROFESSOR_UID ? "/professor/dashboard.html" : "/student/dashboard.html";
   });
 }
 

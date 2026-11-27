@@ -4,15 +4,14 @@
 // Now uses Cloudinary instead of Firebase Storage
 // =============================================
 
-import { db, MAX_FILE_SIZE_BYTES } from "./firebase-config.js";
-import { notifyLevel } from "./notifications.js";
-import { uploadFileToCloudinary, deleteFileFromCloudinary } from "./cloudinary.js";
+import { db } from "./firebase-config.js?v=2";
+import { notifyLevel } from "./notifications.js?v=2";
+import { uploadFileToCloudinary, deleteFileFromCloudinary } from "./cloudinary.js?v=2";
 import {
   collection, addDoc, updateDoc, deleteDoc, getDocs,
   doc, query, where, orderBy, serverTimestamp, getDoc,
   setDoc, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-// utils imported only where needed per function — no direct imports needed here
 
 // =============================================
 // COURSES MANAGEMENT
@@ -46,6 +45,7 @@ async function uploadNote(noteData, file) {
   if (!courseCode) throw new Error("Select a course.");
   if (!level) throw new Error("Select a level.");
   if (!file && !linkUrl) throw new Error("Upload a file or provide a link.");
+  if (!file && !/^https?:\/\//i.test(linkUrl)) throw new Error("The link must start with http:// or https://");
 
   let fileUrl = null, fileName = null, fileSize = null, publicId = null;
 
@@ -102,23 +102,16 @@ async function getNotes(level = null) {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-async function incrementDownload(noteId) {
-  const ref2 = doc(db, "notes", noteId);
-  const snap = await getDoc(ref2);
-  if (snap.exists()) {
-    await updateDoc(ref2, { downloadCount: (snap.data().downloadCount || 0) + 1 });
-  }
-}
-
 // =============================================
 // ASSIGNMENTS MANAGEMENT
 // =============================================
 async function createAssignment(data, file) {
-  const { title, courseCode, courseTitle, level, instructions, deadline } = data;
+  const { title, courseCode, courseTitle, level, instructions, deadline, status } = data;
   if (!title) throw new Error("Assignment title is required.");
   if (!courseCode) throw new Error("Select a course.");
   if (!level) throw new Error("Select a level.");
   if (!deadline) throw new Error("Set a deadline.");
+  if (isNaN(new Date(deadline))) throw new Error("The deadline is not a valid date.");
 
   let fileUrl = null, fileName = null, fileSize = null, publicId = null;
 
@@ -142,7 +135,7 @@ async function createAssignment(data, file) {
     fileSize: fileSize || null,
     publicId: publicId || null,
     deadline: deadlineDate,
-    status: "open",
+    status: status === "closed" ? "closed" : "open",
     submissionCount: 0,
     createdAt: serverTimestamp()
   });
@@ -200,6 +193,7 @@ async function gradeSubmission(submissionId, score, remark) {
   if (score === null || score === undefined || score === "") throw new Error("Enter a score.");
   const numScore = parseFloat(score);
   if (isNaN(numScore)) throw new Error("Score must be a number.");
+  if (numScore < 0 || numScore > 100) throw new Error("Score must be between 0 and 100.");
 
   const submSnap = await getDoc(doc(db, "submissions", submissionId));
   if (!submSnap.exists()) throw new Error("Submission not found.");
@@ -212,7 +206,8 @@ async function gradeSubmission(submissionId, score, remark) {
     graded: true
   });
 
-  await notifyLevel(subm.studentLevel, `Your Score is Ready`, `Your submission for ${subm.courseCode} has been graded. Check your scores.`, "score", submissionId);
+  // Only the student who submitted sees this notification
+  await notifyLevel(subm.studentLevel, "Your score is ready", `Your submission for ${subm.courseCode} has been graded. Check your scores.`, "score", submissionId, subm.studentUid);
 
   await setDoc(doc(db, "scores_archive", submissionId), {
     studentUid: subm.studentUid,
@@ -309,7 +304,7 @@ async function getStorageStats() {
 
 export {
   addCourse, deleteCourse, getCourses,
-  uploadNote, updateNote, deleteNote, getNotes, incrementDownload,
+  uploadNote, updateNote, deleteNote, getNotes,
   createAssignment, updateAssignment, deleteAssignment, getAssignments,
   getSubmissions, gradeSubmission, deleteSubmission,
   getScoresArchive, getAllStudents,

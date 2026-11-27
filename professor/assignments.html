@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Assignments — AcadPortal Professor</title>
-  <link rel="stylesheet" href="../css/main.css" />
-  <link rel="stylesheet" href="../css/professor.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/main.css?v=2" />
+  <link rel="stylesheet" href="../css/professor.css?v=2" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -13,21 +16,24 @@
 
   <!-- ASSIGNMENT MODAL -->
   <div class="modal-backdrop" id="assign-modal">
-    <div class="modal" style="max-width:620px">
-      <div class="modal-header"><h3 id="assign-modal-title">📝 Create Assignment</h3><button class="modal-close" onclick="closeModal('assign-modal')">✕</button></div>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
+      <div class="modal-header"><h3 id="assign-modal-title">Create assignment</h3><button type="button" class="modal-close" onclick="closeModal('assign-modal')" aria-label="Close"><span class="i i-x"></span></button></div>
       <div class="modal-body">
         <div id="assign-alert"></div>
         <input type="hidden" id="edit-assign-id" />
-        <div class="form-group"><label class="form-label">Assignment Title *</label><input type="text" id="assign-title" class="form-control" placeholder="e.g. Lab Report 1 — Data Structures" /></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group">
+          <label class="form-label" for="assign-title">Title</label>
+          <input type="text" id="assign-title" class="form-control" placeholder="e.g. Lab Report 1 — Data Structures" />
+        </div>
+        <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Course *</label>
-            <select id="assign-course" class="form-control"><option value="">-- Select Course --</option></select>
+            <label class="form-label" for="assign-course">Course</label>
+            <select id="assign-course" class="form-control"><option value="">Select course</option></select>
           </div>
           <div class="form-group">
-            <label class="form-label">Level *</label>
+            <label class="form-label" for="assign-level">Level</label>
             <select id="assign-level" class="form-control">
-              <option value="">-- Select Level --</option>
+              <option value="">Select level</option>
               <option value="100">100 Level</option>
               <option value="200">200 Level</option>
               <option value="300">300 Level</option>
@@ -38,77 +44,91 @@
             </select>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Deadline *</label>
+            <label class="form-label" for="assign-deadline">Deadline</label>
             <input type="datetime-local" id="assign-deadline" class="form-control" />
           </div>
           <div class="form-group">
-            <label class="form-label">Status</label>
-            <select id="assign-status" class="form-control"><option value="open">Open (students can submit)</option><option value="closed">Closed (no submissions)</option></select>
+            <label class="form-label" for="assign-status">Status</label>
+            <select id="assign-status" class="form-control">
+              <option value="open">Open — students can submit</option>
+              <option value="closed">Closed — no submissions</option>
+            </select>
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Instructions</label>
-          <textarea id="assign-instructions" class="form-control" rows="4" placeholder="Describe what students should do..."></textarea>
+          <label class="form-label" for="assign-instructions">Instructions</label>
+          <textarea id="assign-instructions" class="form-control" rows="4" placeholder="Describe what students should do"></textarea>
         </div>
         <div id="assign-file-section">
-          <div class="form-group">
-            <label class="form-label">Attach Assignment File (Optional)</label>
+          <div class="form-group mb-0">
+            <label class="form-label">Attachment <span class="text-muted">(optional)</span></label>
             <div class="upload-area" id="assign-upload-area" onclick="document.getElementById('assign-file').click()">
-              <span class="upload-icon">📎</span>
-              <p>Click to attach a file (question paper, etc.)</p>
+              <div class="upload-icon"><span class="i i-upload"></span></div>
+              <p>Attach a question paper or other file</p>
+              <p class="upload-hint">Up to 20 MB</p>
             </div>
-            <input type="file" id="assign-file" style="display:none" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.txt" onchange="handleAssignFile(event)" />
+            <input type="file" id="assign-file" style="display:none" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.txt" onchange="handleAssignFile(event)" />
             <div id="assign-file-preview"></div>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('assign-modal')">Cancel</button>
-        <button class="btn btn-primary" id="save-assign-btn" onclick="saveAssignment()">📝 Create Assignment</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('assign-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="save-assign-btn" onclick="saveAssignment()">Create assignment</button>
       </div>
     </div>
   </div>
 
   <div class="prof-layout">
-    <nav class="prof-navbar">
-      <a href="dashboard.html" class="navbar-brand"><div class="navbar-brand-icon">A</div><span class="navbar-brand-text">Acad<em>Portal</em></span></a>
+    <nav class="prof-navbar" aria-label="Main">
+      <a href="dashboard.html" class="navbar-brand"><span class="navbar-brand-icon">A</span><span class="navbar-brand-text">AcadPortal<small>Professor portal</small></span></a>
       <div class="navbar-nav">
-        <a href="dashboard.html" class="navbar-nav-link">🏠 Dashboard</a>
-        <a href="courses.html" class="navbar-nav-link">📘 Courses</a>
-        <a href="notes.html" class="navbar-nav-link">📚 Notes</a>
-        <a href="assignments.html" class="navbar-nav-link active">📝 Assignments</a>
-        <a href="submissions.html" class="navbar-nav-link">📤 Submissions</a>
-        <a href="students.html" class="navbar-nav-link">👥 Students</a>
-        <a href="scores-archive.html" class="navbar-nav-link">🎯 Archive</a>
-        <a href="storage.html" class="navbar-nav-link">💾 Storage</a>
+        <a href="dashboard.html" class="navbar-nav-link"><span class="i i-dashboard"></span>Dashboard</a>
+        <a href="courses.html" class="navbar-nav-link"><span class="i i-book"></span>Courses</a>
+        <a href="notes.html" class="navbar-nav-link"><span class="i i-file"></span>Notes</a>
+        <a href="assignments.html" class="navbar-nav-link active" aria-current="page"><span class="i i-clipboard"></span>Assignments</a>
+        <a href="submissions.html" class="navbar-nav-link"><span class="i i-inbox"></span>Submissions</a>
+        <a href="students.html" class="navbar-nav-link"><span class="i i-users"></span>Students</a>
+        <a href="scores-archive.html" class="navbar-nav-link"><span class="i i-archive"></span>Archive</a>
+        <a href="storage.html" class="navbar-nav-link"><span class="i i-database"></span>Storage</a>
       </div>
       <div class="navbar-right">
         <div class="navbar-prof-badge"><div class="prof-avatar">P</div><div><span class="prof-name">Professor</span><span class="prof-role">Administrator</span></div></div>
-        <button class="navbar-logout-btn" onclick="handleLogout()">🚪 Logout</button>
+        <button class="navbar-logout-btn" type="button" onclick="handleLogout()"><span class="i i-logout"></span><span>Log out</span></button>
+        <button class="navbar-mobile-toggle" type="button" onclick="toggleMobileNav()" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><span class="i i-menu"></span></button>
       </div>
-      <button class="navbar-mobile-toggle" onclick="toggleMobileNav()">☰</button>
     </nav>
     <div class="navbar-mobile-menu" id="mobile-nav">
-      <a href="dashboard.html" class="navbar-nav-link">🏠 Dashboard</a>
-      <a href="notes.html" class="navbar-nav-link">📚 Notes</a>
-      <a href="assignments.html" class="navbar-nav-link active">📝 Assignments</a>
-      <a href="submissions.html" class="navbar-nav-link">📤 Submissions</a>
+      <a href="dashboard.html" class="navbar-nav-link"><span class="i i-dashboard"></span>Dashboard</a>
+      <a href="courses.html" class="navbar-nav-link"><span class="i i-book"></span>Courses</a>
+      <a href="notes.html" class="navbar-nav-link"><span class="i i-file"></span>Notes</a>
+      <a href="assignments.html" class="navbar-nav-link active" aria-current="page"><span class="i i-clipboard"></span>Assignments</a>
+      <a href="submissions.html" class="navbar-nav-link"><span class="i i-inbox"></span>Submissions</a>
+      <a href="students.html" class="navbar-nav-link"><span class="i i-users"></span>Students</a>
+      <a href="scores-archive.html" class="navbar-nav-link"><span class="i i-archive"></span>Archive</a>
+      <a href="storage.html" class="navbar-nav-link"><span class="i i-database"></span>Storage</a>
     </div>
 
-    <div class="prof-content">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
-        <h2 class="section-title" style="margin:0">📝 Assignments</h2>
-        <button class="btn btn-primary" onclick="openCreateModal()">+ Create Assignment</button>
-      </div>
-      <div class="filter-row">
-        <div class="search-bar" style="flex:1;max-width:300px">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="search-input" class="form-control" placeholder="Search..." oninput="filterAssignments()" />
+    <main class="prof-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Assignments</h1>
+          <p class="page-subtitle">Students of the selected level are notified when you post an assignment.</p>
         </div>
-        <select id="filter-level" class="form-control" onchange="filterAssignments()">
-          <option value="">All Levels</option>
+        <div class="page-actions">
+          <button type="button" class="btn btn-primary" onclick="openCreateModal()"><span class="i i-plus"></span>Create assignment</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="search-bar">
+          <span class="i i-search"></span>
+          <input type="search" id="search-input" class="form-control" placeholder="Search assignments" oninput="filterAssignments()" aria-label="Search assignments" />
+        </div>
+        <select id="filter-level" class="form-control" onchange="filterAssignments()" aria-label="Filter by level">
+          <option value="">All levels</option>
           <option value="100">100 Level</option>
           <option value="200">200 Level</option>
           <option value="300">300 Level</option>
@@ -117,120 +137,138 @@
           <option value="Postgraduate">Postgraduate</option>
           <option value="PhD">PhD</option>
         </select>
-        <select id="filter-status" class="form-control" onchange="filterAssignments()">
-          <option value="">All Status</option>
+        <select id="filter-status" class="form-control" onchange="filterAssignments()" aria-label="Filter by status">
+          <option value="">All statuses</option>
           <option value="open">Open</option>
           <option value="closed">Closed</option>
         </select>
       </div>
-      <div id="assignments-container">
-        <div class="text-center" style="padding:60px"><div class="spinner-inline"></div></div>
-      </div>
-    </div>
+
+      <div id="assignments-container"><div class="loading-block"><span class="spinner-inline"></span></div></div>
+    </main>
   </div>
 
   <script type="module">
-    import { requireAuth, logoutUser } from "../js/auth.js";
-    import { getAssignments, createAssignment, updateAssignment, deleteAssignment, getCourses } from "../js/professor.js";
-    import { showToast, showSpinner, hideSpinner, openModal, closeModal, formatDate, formatDateTime, getDeadlineStatus, getFileIcon, formatFileSize, formatLevel, confirmAction } from "../js/utils.js";
+    import { requireAuth } from "../js/auth.js?v=2";
+    import { setupProfessorShell } from "../js/layout.js?v=2";
+    import { getAssignments, createAssignment, updateAssignment, deleteAssignment, getCourses, getSubmissions } from "../js/professor.js?v=2";
+    import { showToast, showSpinner, hideSpinner, openModal, closeModal, getDeadlineStatus, getFileIcon, formatFileSize, formatLevel, confirmAction, escapeHtml, truncate, alertHtml, handleLoadError, toDateTimeLocalValue, validateFile } from "../js/utils.js?v=2";
+    import { MAX_FILE_SIZE_BYTES, ALLOWED_FILE_EXTENSIONS } from "../js/firebase-config.js?v=2";
 
-    window.openModal = openModal; window.closeModal = closeModal;
-    let allAssignments = [], allCourses = [], selectedFile = null;
+    setupProfessorShell();
+    window.closeModal = closeModal;
+    let allAssignments = [], allCourses = [], selectedFile = null, submissionCounts = {};
+
+    async function loadData() {
+      const [assignments, subs] = await Promise.all([getAssignments(), getSubmissions()]);
+      allAssignments = assignments;
+      // Count submissions per assignment from the submissions themselves
+      submissionCounts = {};
+      subs.forEach(s => { submissionCounts[s.assignmentId] = (submissionCounts[s.assignmentId] || 0) + 1; });
+    }
 
     async function init() {
       try {
         await requireAuth("professor");
         allCourses = await getCourses();
         populateCourseDropdown();
-        allAssignments = await getAssignments();
-        renderAssignments(allAssignments);
-      } catch(e) {}
+        await loadData();
+        window.filterAssignments();
+      } catch (e) { handleLoadError(e, "assignments-container"); }
     }
 
     function populateCourseDropdown() {
-      const sel = document.getElementById("assign-course");
-      sel.innerHTML = `<option value="">-- Select Course --</option>` + allCourses.map(c => `<option value="${c.code}" data-title="${c.title}">${c.code} — ${c.title}</option>`).join("");
+      document.getElementById("assign-course").innerHTML = `<option value="">Select course</option>` +
+        allCourses.map(c => `<option value="${escapeHtml(c.code)}" data-title="${escapeHtml(c.title)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`).join("");
     }
 
     function renderAssignments(items) {
       const el = document.getElementById("assignments-container");
-      if (!items.length) { el.innerHTML = `<div class="empty-state"><span class="empty-icon">📝</span><h4>No assignments yet</h4><p>Create your first assignment.</p></div>`; return; }
+      if (!items.length) {
+        el.innerHTML = `<div class="card"><div class="empty-state"><span class="empty-icon"><span class="i i-clipboard"></span></span><h4>No assignments found</h4><p>Use "Create assignment" to post one.</p></div></div>`;
+        return;
+      }
       el.innerHTML = `<div class="table-wrap"><table>
         <thead><tr><th>Title</th><th>Course</th><th>Level</th><th>Deadline</th><th>Status</th><th>Submissions</th><th>Actions</th></tr></thead>
         <tbody>${items.map(a => {
           const d = getDeadlineStatus(a.deadline);
           return `<tr>
-            <td><strong>${a.title}</strong>${a.instructions?`<div style="font-size:12px;color:var(--text-muted)">${a.instructions.slice(0,50)}…</div>`:""}</td>
-            <td><span class="badge badge-navy">${a.courseCode}</span></td>
-            <td><span class="badge badge-gold">${formatLevel(a.level)}</span></td>
-            <td><span class="deadline-bar ${d.cls}" style="font-size:12px">${d.icon} ${d.label}</span></td>
-            <td><span class="deadline-status ${a.status}">${a.status === "open" ? "🟢 Open" : "🔒 Closed"}</span></td>
-            <td>📤 ${a.submissionCount || 0}</td>
+            <td><div class="cell-strong">${escapeHtml(a.title)}</div>${a.instructions ? `<div class="cell-sub">${escapeHtml(truncate(a.instructions, 50))}</div>` : ""}${a.fileName ? `<div class="cell-sub">${getFileIcon(a.fileName)} attachment</div>` : ""}</td>
+            <td><span class="badge badge-navy">${escapeHtml(a.courseCode)}</span></td>
+            <td><span class="badge badge-neutral">${escapeHtml(formatLevel(a.level))}</span></td>
+            <td><span class="deadline-bar ${d.cls}">${escapeHtml(d.label)}</span></td>
+            <td>${a.status === "closed" ? `<span class="badge badge-danger">Closed</span>` : `<span class="badge badge-success">Open</span>`}</td>
+            <td class="cell-num">${submissionCounts[a.id] || 0}</td>
             <td>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <a href="submissions.html?assignment=${a.id}" class="btn btn-outline btn-sm">📤 View</a>
-                <button class="btn btn-outline btn-sm" onclick="openEditAssignModal('${a.id}')">✏️ Edit</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteAssign('${a.id}', '${a.title.replace(/'/g,"\\'")}')">🗑</button>
+              <div class="btn-group" style="flex-wrap:nowrap">
+                <a href="submissions.html?assignment=${encodeURIComponent(a.id)}" class="btn btn-outline btn-sm">Submissions</a>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openEditAssignModal('${escapeHtml(a.id)}')">Edit</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteAssign('${escapeHtml(a.id)}')">Delete</button>
               </div>
             </td>
           </tr>`;
         }).join("")}</tbody></table></div>`;
     }
 
-    window.filterAssignments = function() {
+    window.filterAssignments = function () {
       const q = document.getElementById("search-input").value.toLowerCase();
       const level = document.getElementById("filter-level").value;
       const status = document.getElementById("filter-status").value;
       let f = allAssignments;
-      if (q) f = f.filter(a => a.title.toLowerCase().includes(q) || a.courseCode.toLowerCase().includes(q));
+      if (q) f = f.filter(a => (a.title || "").toLowerCase().includes(q) || (a.courseCode || "").toLowerCase().includes(q));
       if (level) f = f.filter(a => a.level === level);
-      if (status) f = f.filter(a => a.status === status);
+      if (status) f = f.filter(a => (a.status || "open") === status);
       renderAssignments(f);
     };
 
-    window.openCreateModal = function() {
+    function resetSaveButton(label) {
+      const btn = document.getElementById("save-assign-btn");
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+
+    window.openCreateModal = function () {
       document.getElementById("edit-assign-id").value = "";
-      ["assign-title","assign-instructions"].forEach(id => document.getElementById(id).value = "");
-      ["assign-course","assign-level","assign-status"].forEach(id => document.getElementById(id).value = id === "assign-status" ? "open" : "");
-      document.getElementById("assign-deadline").value = "";
-      document.getElementById("assign-file-preview").innerHTML = "";
+      ["assign-title", "assign-instructions", "assign-course", "assign-level", "assign-deadline"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("assign-status").value = "open";
+      window.clearAssignFile();
       document.getElementById("assign-alert").innerHTML = "";
-      document.getElementById("assign-modal-title").textContent = "📝 Create Assignment";
-      document.getElementById("save-assign-btn").textContent = "📝 Create Assignment";
+      document.getElementById("assign-modal-title").textContent = "Create assignment";
+      resetSaveButton("Create assignment");
       document.getElementById("assign-file-section").style.display = "block";
-      selectedFile = null;
       openModal("assign-modal");
     };
 
-    window.openEditAssignModal = function(id) {
+    window.openEditAssignModal = function (id) {
       const a = allAssignments.find(x => x.id === id);
       if (!a) return;
       document.getElementById("edit-assign-id").value = id;
-      document.getElementById("assign-title").value = a.title;
-      document.getElementById("assign-course").value = a.courseCode;
-      document.getElementById("assign-level").value = a.level;
-      document.getElementById("assign-status").value = a.status;
+      document.getElementById("assign-title").value = a.title || "";
+      document.getElementById("assign-course").value = a.courseCode || "";
+      document.getElementById("assign-level").value = a.level || "";
+      document.getElementById("assign-status").value = a.status || "open";
       document.getElementById("assign-instructions").value = a.instructions || "";
-      const dl = a.deadline?.toDate ? a.deadline.toDate() : new Date(a.deadline);
-      document.getElementById("assign-deadline").value = dl.toISOString().slice(0,16);
-      document.getElementById("assign-file-preview").innerHTML = "";
+      // Local time, so saving without changes keeps the same deadline
+      document.getElementById("assign-deadline").value = toDateTimeLocalValue(a.deadline);
+      window.clearAssignFile();
       document.getElementById("assign-alert").innerHTML = "";
-      document.getElementById("assign-modal-title").textContent = "✏️ Edit Assignment";
-      document.getElementById("save-assign-btn").textContent = "💾 Save Changes";
+      document.getElementById("assign-modal-title").textContent = "Edit assignment";
+      resetSaveButton("Save changes");
       document.getElementById("assign-file-section").style.display = "none";
-      selectedFile = null;
       openModal("assign-modal");
     };
 
-    window.handleAssignFile = function(e) {
-      const f = e.target.files[0]; if (!f) return;
-      if (f.size > 20*1024*1024) { showToast("File too large. Max 20MB.", "error"); return; }
+    window.handleAssignFile = function (e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const check = validateFile(f, MAX_FILE_SIZE_BYTES, ALLOWED_FILE_EXTENSIONS);
+      if (!check.ok) { showToast(check.msg, "error"); document.getElementById("assign-file").value = ""; return; }
       selectedFile = f;
-      document.getElementById("assign-file-preview").innerHTML = `<div class="file-preview"><span>${getFileIcon(f.name)}</span><span>${f.name}</span><span style="color:var(--text-muted);font-size:12px">${formatFileSize(f.size)}</span><span class="file-remove" onclick="clearAssignFile()">✕</span></div>`;
+      document.getElementById("assign-file-preview").innerHTML = `<div class="file-preview">${getFileIcon(f.name)}<span class="file-name">${escapeHtml(f.name)}</span><span class="text-muted">${formatFileSize(f.size)}</span><button type="button" class="file-remove" onclick="clearAssignFile()" aria-label="Remove file"><span class="i i-x"></span></button></div>`;
     };
     window.clearAssignFile = () => { selectedFile = null; document.getElementById("assign-file").value = ""; document.getElementById("assign-file-preview").innerHTML = ""; };
 
-    window.saveAssignment = async function() {
+    window.saveAssignment = async function () {
       const editId = document.getElementById("edit-assign-id").value;
       const title = document.getElementById("assign-title").value.trim();
       const courseCode = document.getElementById("assign-course").value;
@@ -240,47 +278,62 @@
       const instructions = document.getElementById("assign-instructions").value.trim();
       const alertEl = document.getElementById("assign-alert");
       alertEl.innerHTML = "";
-      if (!title) { alertEl.innerHTML = `<div class="alert alert-danger">❌ Title required.</div>`; return; }
-      if (!editId && !courseCode) { alertEl.innerHTML = `<div class="alert alert-danger">❌ Select a course.</div>`; return; }
-      if (!editId && !level) { alertEl.innerHTML = `<div class="alert alert-danger">❌ Select a level.</div>`; return; }
-      if (!deadline) { alertEl.innerHTML = `<div class="alert alert-danger">❌ Set a deadline.</div>`; return; }
+      if (!title) { alertEl.innerHTML = alertHtml("danger", "Enter a title."); return; }
+      if (!editId && !courseCode) { alertEl.innerHTML = alertHtml("danger", "Select a course."); return; }
+      if (!editId && !level) { alertEl.innerHTML = alertHtml("danger", "Select a level."); return; }
+      if (!deadline) { alertEl.innerHTML = alertHtml("danger", "Set a deadline."); return; }
+
       const btn = document.getElementById("save-assign-btn");
-      btn.disabled = true; btn.innerHTML = `<span class="spinner-inline"></span> Saving...`;
+      if (btn.disabled) return;
+      btn.disabled = true; btn.innerHTML = `<span class="spinner-inline"></span> Saving…`;
       showSpinner();
       try {
+        const courseTitle = document.getElementById("assign-course").selectedOptions[0]?.dataset?.title || "";
         if (editId) {
-          await updateAssignment(editId, { title, courseCode, level, deadline, status, instructions });
-          showToast("Assignment updated!", "success");
+          const updates = { title, deadline, status, instructions };
+          if (courseCode) { updates.courseCode = courseCode; updates.courseTitle = courseTitle; }
+          if (level) updates.level = level;
+          await updateAssignment(editId, updates);
+          showToast("Assignment updated.", "success");
         } else {
-          const opt = document.getElementById("assign-course").selectedOptions[0];
-          await createAssignment({ title, courseCode, courseTitle: opt?.dataset?.title || "", level, deadline, instructions }, selectedFile);
-          showToast("Assignment created! Students notified.", "success");
+          await createAssignment({ title, courseCode, courseTitle, level, deadline, status, instructions }, selectedFile);
+          showToast("Assignment created. Students have been notified.", "success");
         }
-        hideSpinner(); closeModal("assign-modal");
-        allAssignments = await getAssignments();
-        renderAssignments(allAssignments);
-      } catch(e) {
-        hideSpinner(); btn.disabled = false;
-        btn.innerHTML = editId ? "💾 Save Changes" : "📝 Create Assignment";
-        alertEl.innerHTML = `<div class="alert alert-danger">❌ ${e.message}</div>`;
+        closeModal("assign-modal");
+        await loadData();
+        window.filterAssignments();
+      } catch (e) {
+        alertEl.innerHTML = alertHtml("danger", e.message);
+      } finally {
+        hideSpinner();
+        resetSaveButton(editId ? "Save changes" : "Create assignment");
       }
     };
 
-    window.deleteAssign = function(id, title) {
-      confirmAction(`Delete assignment "${title}"? This will also delete ALL student submissions for this assignment.`, async () => {
+    window.deleteAssign = function (id) {
+      const a = allAssignments.find(x => x.id === id);
+      if (!a) return;
+      confirmAction(`Delete the assignment "${a.title}"? This also deletes every student submission for it. Graded scores stay in the archive.`, async () => {
         showSpinner();
-        try { await deleteAssignment(id); hideSpinner(); showToast("Assignment and its submissions deleted.", "success"); allAssignments = await getAssignments(); renderAssignments(allAssignments); }
-        catch(e) { hideSpinner(); showToast(e.message, "error"); }
+        try {
+          await deleteAssignment(id);
+          showToast("Assignment and its submissions deleted.", "success");
+          await loadData();
+          window.filterAssignments();
+        } catch (e) { showToast(e.message, "error"); }
+        finally { hideSpinner(); }
       });
     };
 
     const ua = document.getElementById("assign-upload-area");
     ua.addEventListener("dragover", e => { e.preventDefault(); ua.classList.add("dragover"); });
     ua.addEventListener("dragleave", () => ua.classList.remove("dragover"));
-    ua.addEventListener("drop", e => { e.preventDefault(); ua.classList.remove("dragover"); const f = e.dataTransfer.files[0]; if (f) { const dt = new DataTransfer(); dt.items.add(f); document.getElementById("assign-file").files = dt.files; window.handleAssignFile({ target: { files: [f] } }); } });
+    ua.addEventListener("drop", e => {
+      e.preventDefault(); ua.classList.remove("dragover");
+      const f = e.dataTransfer.files[0];
+      if (f) window.handleAssignFile({ target: { files: [f] } });
+    });
 
-    window.handleLogout = async () => { await logoutUser(); window.location.href = "/professor/login.html"; };
-    window.toggleMobileNav = () => document.getElementById("mobile-nav").classList.toggle("open");
     init();
   </script>
 </body>

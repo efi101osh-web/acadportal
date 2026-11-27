@@ -1,9 +1,9 @@
 // =============================================
 // ACADPORTAL — FIREBASE FIRESTORE RULES
 // =============================================
-// PASTE THIS into:
-// Firebase Console → Firestore Database → Rules
-// Replace kDqtQszCQpeu0TfurPKvXdnOcTD2 with your UID
+// Netlify does NOT deploy this file. To use it, paste it into:
+// Firebase Console → Firestore Database → Rules → Publish
+// The professor UID below must match PROFESSOR_UID in js/firebase-config.js.
 // =============================================
 
 rules_version = '2';
@@ -14,22 +14,34 @@ service cloud.firestore {
       return request.auth != null;
     }
     function isProfessor() {
-      return request.auth != null &&
-             request.auth.uid == "kDqtQszCQpeu0TfurPKvXdnOcTD2";
+      return isLoggedIn() && request.auth.uid == "kDqtQszCQpeu0TfurPKvXdnOcTD2";
     }
     function isStudent() {
-      return request.auth != null &&
-             request.auth.uid != "kDqtQszCQpeu0TfurPKvXdnOcTD2";
+      return isLoggedIn() && !isProfessor();
     }
     function isOwner(uid) {
-      return request.auth.uid == uid;
+      return isLoggedIn() && request.auth.uid == uid;
+    }
+    // Fields changed by this update
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function validLevel(level) {
+      return level in ["100", "200", "300", "400", "500", "Postgraduate", "PhD"];
     }
 
-    // USERS
+    // USERS — a student can only create and edit their own profile,
+    // and can only change their name, department, level and last login.
     match /users/{userId} {
-      allow read: if isLoggedIn() && (isOwner(userId) || isProfessor());
-      allow create: if isLoggedIn() && isOwner(userId);
-      allow update: if isLoggedIn() && (isOwner(userId) || isProfessor());
+      allow read: if isOwner(userId) || isProfessor();
+      allow create: if isOwner(userId) && isStudent()
+        && request.resource.data.role == "student"
+        && request.resource.data.uid == userId
+        && validLevel(request.resource.data.level);
+      allow update: if isProfessor()
+        || (isOwner(userId)
+            && changedKeys().hasOnly(["fullName", "department", "level", "lastLogin"])
+            && validLevel(request.resource.data.level));
       allow delete: if isProfessor();
     }
 
@@ -39,48 +51,66 @@ service cloud.firestore {
       allow write: if isProfessor();
     }
 
-    // NOTES
+    // NOTES — students may only add 1 to the download counter
     match /notes/{noteId} {
       allow read: if isLoggedIn();
-      allow create, update, delete: if isProfessor();
+      allow create, delete: if isProfessor();
+      allow update: if isProfessor()
+        || (isStudent()
+            && changedKeys().hasOnly(["downloadCount"])
+            && request.resource.data.downloadCount == resource.data.get("downloadCount", 0) + 1);
     }
 
     // ASSIGNMENTS
     match /assignments/{assignmentId} {
       allow read: if isLoggedIn();
-      allow create, update, delete: if isProfessor();
-    }
-
-    // SUBMISSIONS
-    match /submissions/{submissionId} {
-      allow read: if isLoggedIn() && (
-        isProfessor() ||
-        resource.data.studentUid == request.auth.uid
-      );
-      allow create: if isStudent() &&
-        request.resource.data.studentUid == request.auth.uid;
-      allow update: if isLoggedIn() && (
-        isProfessor() ||
-        (isStudent() && resource.data.studentUid == request.auth.uid)
-      );
-      allow delete: if isProfessor();
-    }
-
-    // SCORES ARCHIVE
-    match /scores_archive/{scoreId} {
-      allow read: if isLoggedIn() && (
-        isProfessor() ||
-        resource.data.studentUid == request.auth.uid
-      );
       allow write: if isProfessor();
     }
 
-    // NOTIFICATIONS
+    // SUBMISSIONS — a student can only submit as themselves, only to an open
+    // assignment, cannot grade themselves, and cannot mark late work as on time.
+    match /submissions/{submissionId} {
+      function assignmentOf(data) {
+        return get(/databases/$(database)/documents/assignments/$(data.assignmentId)).data;
+      }
+      function validStudentSubmission() {
+        let data = request.resource.data;
+        let assignment = assignmentOf(data);
+        return data.studentUid == request.auth.uid
+          && data.graded == false
+          && data.score == null
+          && data.remark == null
+          && assignment.status == "open"
+          // A few minutes of grace for slow connections and clock differences
+          && (data.isLate == true || request.time < assignment.deadline + duration.value(5, "m"));
+      }
+
+      allow read: if isProfessor() || (isLoggedIn() && resource.data.studentUid == request.auth.uid);
+      allow create: if isStudent() && validStudentSubmission();
+      allow update: if isProfessor()
+        || (isStudent()
+            && resource.data.studentUid == request.auth.uid
+            && request.resource.data.assignmentId == resource.data.assignmentId
+            && validStudentSubmission());
+      allow delete: if isProfessor();
+    }
+
+    // SCORES ARCHIVE — only the professor writes; a student reads their own
+    match /scores_archive/{scoreId} {
+      allow read: if isProfessor() || (isLoggedIn() && resource.data.studentUid == request.auth.uid);
+      allow write: if isProfessor();
+    }
+
+    // NOTIFICATIONS — anyone signed in can read; a student may only add
+    // their own UID to "readBy" (mark as read) and change nothing else.
     match /notifications/{notifId} {
       allow read: if isLoggedIn();
-      allow create: if isProfessor();
-      allow update: if isLoggedIn();
-      allow delete: if isProfessor();
+      allow create, delete: if isProfessor();
+      allow update: if isProfessor()
+        || (isLoggedIn()
+            && changedKeys().hasOnly(["readBy"])
+            && request.resource.data.readBy.hasAll(resource.data.get("readBy", []))
+            && request.resource.data.readBy.removeAll(resource.data.get("readBy", [])).hasOnly([request.auth.uid]));
     }
   }
 }

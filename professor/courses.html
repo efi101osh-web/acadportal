@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Courses — AcadPortal Professor</title>
-  <link rel="stylesheet" href="../css/main.css" />
-  <link rel="stylesheet" href="../css/professor.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/main.css?v=2" />
+  <link rel="stylesheet" href="../css/professor.css?v=2" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -13,79 +16,83 @@
 
   <!-- ADD COURSE MODAL -->
   <div class="modal-backdrop" id="add-course-modal">
-    <div class="modal" style="max-width:460px">
-      <div class="modal-header"><h3>📘 Add New Course</h3><button class="modal-close" onclick="closeModal('add-course-modal')">✕</button></div>
-      <div class="modal-body">
-        <div id="course-alert"></div>
-        <div class="form-group">
-          <label class="form-label">Course Code *</label>
-          <input type="text" id="course-code" class="form-control" placeholder="e.g. CSC201" style="text-transform:uppercase" />
-          <div class="form-hint">Will be auto-converted to uppercase</div>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="course-modal-title">
+      <div class="modal-header"><h3 id="course-modal-title">Add course</h3><button type="button" class="modal-close" onclick="closeModal('add-course-modal')" aria-label="Close"><span class="i i-x"></span></button></div>
+      <form id="course-form" novalidate>
+        <div class="modal-body">
+          <div id="course-alert"></div>
+          <div class="form-group">
+            <label class="form-label" for="course-code">Course code</label>
+            <input type="text" id="course-code" class="form-control" placeholder="e.g. CSC201" style="text-transform:uppercase" />
+            <div class="form-hint">Saved in capital letters.</div>
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="course-title">Course title</label>
+            <input type="text" id="course-title" class="form-control" placeholder="e.g. Data Structures and Algorithms" />
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Course Title *</label>
-          <input type="text" id="course-title" class="form-control" placeholder="e.g. Data Structures and Algorithms" />
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('add-course-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-course-btn">Add course</button>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('add-course-modal')">Cancel</button>
-        <button class="btn btn-primary" onclick="saveCourse()">📘 Add Course</button>
-      </div>
+      </form>
     </div>
   </div>
 
   <div class="prof-layout">
-    <nav class="prof-navbar">
-      <a href="dashboard.html" class="navbar-brand"><div class="navbar-brand-icon">A</div><span class="navbar-brand-text">Acad<em>Portal</em></span></a>
+    <nav class="prof-navbar" aria-label="Main">
+      <a href="dashboard.html" class="navbar-brand"><span class="navbar-brand-icon">A</span><span class="navbar-brand-text">AcadPortal<small>Professor portal</small></span></a>
       <div class="navbar-nav">
-        <a href="dashboard.html" class="navbar-nav-link">🏠 Dashboard</a>
-        <a href="courses.html" class="navbar-nav-link active">📘 Courses</a>
-        <a href="notes.html" class="navbar-nav-link">📚 Notes</a>
-        <a href="assignments.html" class="navbar-nav-link">📝 Assignments</a>
-        <a href="submissions.html" class="navbar-nav-link">📤 Submissions</a>
-        <a href="students.html" class="navbar-nav-link">👥 Students</a>
-        <a href="scores-archive.html" class="navbar-nav-link">🎯 Archive</a>
-        <a href="storage.html" class="navbar-nav-link">💾 Storage</a>
+        <a href="dashboard.html" class="navbar-nav-link"><span class="i i-dashboard"></span>Dashboard</a>
+        <a href="courses.html" class="navbar-nav-link active" aria-current="page"><span class="i i-book"></span>Courses</a>
+        <a href="notes.html" class="navbar-nav-link"><span class="i i-file"></span>Notes</a>
+        <a href="assignments.html" class="navbar-nav-link"><span class="i i-clipboard"></span>Assignments</a>
+        <a href="submissions.html" class="navbar-nav-link"><span class="i i-inbox"></span>Submissions</a>
+        <a href="students.html" class="navbar-nav-link"><span class="i i-users"></span>Students</a>
+        <a href="scores-archive.html" class="navbar-nav-link"><span class="i i-archive"></span>Archive</a>
+        <a href="storage.html" class="navbar-nav-link"><span class="i i-database"></span>Storage</a>
       </div>
       <div class="navbar-right">
         <div class="navbar-prof-badge"><div class="prof-avatar">P</div><div><span class="prof-name">Professor</span><span class="prof-role">Administrator</span></div></div>
-        <button class="navbar-logout-btn" onclick="handleLogout()">🚪 Logout</button>
+        <button class="navbar-logout-btn" type="button" onclick="handleLogout()"><span class="i i-logout"></span><span>Log out</span></button>
+        <button class="navbar-mobile-toggle" type="button" onclick="toggleMobileNav()" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><span class="i i-menu"></span></button>
       </div>
-      <button class="navbar-mobile-toggle" onclick="toggleMobileNav()">☰</button>
     </nav>
     <div class="navbar-mobile-menu" id="mobile-nav">
-      <a href="dashboard.html" class="navbar-nav-link">🏠 Dashboard</a>
-      <a href="courses.html" class="navbar-nav-link active">📘 Courses</a>
-      <a href="notes.html" class="navbar-nav-link">📚 Notes</a>
-      <a href="assignments.html" class="navbar-nav-link">📝 Assignments</a>
-      <a href="submissions.html" class="navbar-nav-link">📤 Submissions</a>
-      <a href="students.html" class="navbar-nav-link">👥 Students</a>
+      <a href="dashboard.html" class="navbar-nav-link"><span class="i i-dashboard"></span>Dashboard</a>
+      <a href="courses.html" class="navbar-nav-link active" aria-current="page"><span class="i i-book"></span>Courses</a>
+      <a href="notes.html" class="navbar-nav-link"><span class="i i-file"></span>Notes</a>
+      <a href="assignments.html" class="navbar-nav-link"><span class="i i-clipboard"></span>Assignments</a>
+      <a href="submissions.html" class="navbar-nav-link"><span class="i i-inbox"></span>Submissions</a>
+      <a href="students.html" class="navbar-nav-link"><span class="i i-users"></span>Students</a>
+      <a href="scores-archive.html" class="navbar-nav-link"><span class="i i-archive"></span>Archive</a>
+      <a href="storage.html" class="navbar-nav-link"><span class="i i-database"></span>Storage</a>
     </div>
 
-    <div class="prof-content">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
-        <h2 class="section-title" style="margin:0">📘 Course Management</h2>
-        <button class="btn btn-primary" onclick="openModal('add-course-modal')">+ Add Course</button>
-      </div>
-
-      <div class="alert alert-info">
-        ℹ️ These are the courses you teach. When uploading notes or assignments, you will select from these courses. Students will see the course code on every upload.
+    <main class="prof-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Courses</h1>
+          <p class="page-subtitle">The courses you teach. You choose from this list when you upload notes or assignments.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-primary" onclick="openCourseModal()"><span class="i i-plus"></span>Add course</button>
+        </div>
       </div>
 
       <div class="card">
-        <div id="courses-container">
-          <div class="text-center" style="padding:60px"><div class="spinner-inline"></div></div>
-        </div>
+        <div id="courses-container"><div class="loading-block"><span class="spinner-inline"></span></div></div>
       </div>
-    </div>
+    </main>
   </div>
 
   <script type="module">
-    import { requireAuth, logoutUser } from "../js/auth.js";
-    import { getCourses, addCourse, deleteCourse } from "../js/professor.js";
-    import { showToast, showSpinner, hideSpinner, openModal, closeModal, confirmAction } from "../js/utils.js";
+    import { requireAuth } from "../js/auth.js?v=2";
+    import { setupProfessorShell } from "../js/layout.js?v=2";
+    import { getCourses, addCourse, deleteCourse } from "../js/professor.js?v=2";
+    import { showToast, showSpinner, hideSpinner, openModal, closeModal, confirmAction, escapeHtml, alertHtml, handleLoadError } from "../js/utils.js?v=2";
 
-    window.openModal = openModal;
+    setupProfessorShell();
     window.closeModal = closeModal;
     let allCourses = [];
 
@@ -93,62 +100,75 @@
       try {
         await requireAuth("professor");
         await loadCourses();
-      } catch(e) {}
+      } catch (e) { handleLoadError(e, "courses-container"); }
     }
 
     async function loadCourses() {
       allCourses = await getCourses();
       const el = document.getElementById("courses-container");
       if (!allCourses.length) {
-        el.innerHTML = `<div class="empty-state"><span class="empty-icon">📘</span><h4>No courses yet</h4><p>Add the courses you teach. You'll select them when uploading notes and assignments.</p></div>`;
+        el.innerHTML = `<div class="empty-state"><span class="empty-icon"><span class="i i-book"></span></span><h4>No courses yet</h4><p>Add the courses you teach. You will select them when uploading notes and assignments.</p></div>`;
         return;
       }
       el.innerHTML = `
-        <div style="margin-bottom:12px;font-size:14px;color:var(--text-muted)">${allCourses.length} course${allCourses.length !== 1 ? "s" : ""} registered</div>
-        <div class="course-chips">
+        <p class="filter-count mb-2">${allCourses.length} course${allCourses.length !== 1 ? "s" : ""}</p>
+        <div class="course-list">
           ${allCourses.map(c => `
-            <div class="course-chip">
+            <div class="course-item">
               <div>
-                <strong>${c.code}</strong>
-                <span style="font-weight:400;color:var(--text-mid);margin-left:8px;font-size:13px">${c.title}</span>
+                <div class="course-code">${escapeHtml(c.code)}</div>
+                <div class="course-title">${escapeHtml(c.title)}</div>
               </div>
-              <button class="chip-remove" onclick="removeCourse('${c.id}', '${c.code}')" title="Delete course">✕</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="removeCourse('${escapeHtml(c.id)}')" aria-label="Delete ${escapeHtml(c.code)}" title="Delete course"><span class="i i-trash"></span></button>
             </div>`).join("")}
         </div>`;
     }
 
-    window.saveCourse = async function() {
+    window.openCourseModal = function () {
+      document.getElementById("course-alert").innerHTML = "";
+      document.getElementById("save-course-btn").disabled = false;
+      openModal("add-course-modal");
+      document.getElementById("course-code").focus();
+    };
+
+    document.getElementById("course-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("save-course-btn");
+      if (btn.disabled) return;
       const code = document.getElementById("course-code").value.trim().toUpperCase();
       const title = document.getElementById("course-title").value.trim();
       const alertEl = document.getElementById("course-alert");
       alertEl.innerHTML = "";
-      if (!code) { alertEl.innerHTML = `<div class="alert alert-danger">❌ Course code is required.</div>`; return; }
-      if (!title) { alertEl.innerHTML = `<div class="alert alert-danger">❌ Course title is required.</div>`; return; }
+      if (!code) { alertEl.innerHTML = alertHtml("danger", "Course code is required."); return; }
+      if (!title) { alertEl.innerHTML = alertHtml("danger", "Course title is required."); return; }
+      btn.disabled = true;
       showSpinner();
       try {
         await addCourse(code, title);
-        hideSpinner();
-        showToast(`Course ${code} added!`, "success");
+        showToast(`Course ${code} added.`, "success");
         closeModal("add-course-modal");
         document.getElementById("course-code").value = "";
         document.getElementById("course-title").value = "";
         await loadCourses();
-      } catch(e) {
+      } catch (err) {
+        alertEl.innerHTML = alertHtml("danger", err.message);
+      } finally {
         hideSpinner();
-        alertEl.innerHTML = `<div class="alert alert-danger">❌ ${e.message}</div>`;
+        btn.disabled = false;
       }
-    };
+    });
 
-    window.removeCourse = function(id, code) {
-      confirmAction(`Delete course "${code}"? This will NOT delete existing notes or assignments — it just removes it from the course list.`, async () => {
+    window.removeCourse = function (id) {
+      const course = allCourses.find(c => c.id === id);
+      if (!course) return;
+      confirmAction(`Delete course "${course.code}"? Existing notes and assignments stay; the course is only removed from this list.`, async () => {
         showSpinner();
-        try { await deleteCourse(id); hideSpinner(); showToast(`Course ${code} deleted.`, "success"); await loadCourses(); }
-        catch(e) { hideSpinner(); showToast(e.message, "error"); }
+        try { await deleteCourse(id); showToast(`Course ${course.code} deleted.`, "success"); await loadCourses(); }
+        catch (err) { showToast(err.message, "error"); }
+        finally { hideSpinner(); }
       });
     };
 
-    window.handleLogout = async () => { await logoutUser(); window.location.href = "/professor/login.html"; };
-    window.toggleMobileNav = () => document.getElementById("mobile-nav").classList.toggle("open");
     init();
   </script>
 </body>

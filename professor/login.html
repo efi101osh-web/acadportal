@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Professor Login — AcadPortal</title>
-  <link rel="stylesheet" href="../css/main.css" />
-  <link rel="stylesheet" href="../css/auth.css" />
+  <title>Professor Sign In — AcadPortal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="../css/main.css?v=2" />
+  <link rel="stylesheet" href="../css/auth.css?v=2" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -14,103 +17,94 @@
   <main class="auth-page">
     <div class="auth-card">
       <div class="auth-left">
-        <div class="auth-logo">
-          <div class="logo-icon">A</div>
-          <span>Acad<em>Portal</em></span>
-        </div>
-        <h1 class="auth-title">Professor Login</h1>
-        <p class="auth-subtitle">Sign in to your professor dashboard</p>
-        <div id="alert-area"></div>
-        <div class="form-group">
-          <label class="form-label">Email Address</label>
-          <div class="input-icon-wrap">
-            <span class="icon">✉️</span>
-            <input type="email" id="email" class="form-control" placeholder="omoogun.ajayi@gmail.com" value="omoogun.ajayi@gmail.com" autocomplete="email" />
+        <a href="../index.html" class="brand"><span class="brand-mark">A</span><span>AcadPortal<span class="brand-sub">University of Calabar</span></span></a>
+        <h1 class="auth-title">Professor sign in</h1>
+        <p class="auth-subtitle">Sign in to manage your courses, materials and grades.</p>
+        <div id="alert-area" aria-live="polite"></div>
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="email">Email address</label>
+            <div class="input-icon-wrap">
+              <span class="i i-mail"></span>
+              <input type="email" id="email" class="form-control" autocomplete="email" required />
+            </div>
           </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Password</label>
-          <div class="input-icon-wrap">
-            <span class="icon">🔒</span>
-            <input type="password" id="password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="input-icon-wrap">
+              <span class="i i-lock"></span>
+              <input type="password" id="password" class="form-control" autocomplete="current-password" required />
+            </div>
           </div>
-        </div>
-        <div class="show-password-wrap">
-          <input type="checkbox" id="show-pwd" onchange="document.getElementById('password').type = this.checked ? 'text' : 'password'" />
-          <label for="show-pwd">Show Password</label>
-        </div>
-        <div class="forgot-wrap">
-          <a href="forgot-password.html">Forgot password?</a>
-        </div>
-        <button class="btn btn-gold btn-block btn-lg" id="login-btn" onclick="handleLogin()">
-          👨‍🏫 Professor Login
-        </button>
-        <div class="auth-footer-link" style="margin-top:16px">
-          <a href="../index.html" style="color:var(--text-muted);font-size:12px">← Back to Home</a>
-        </div>
+          <div class="auth-row">
+            <div class="checkbox-row">
+              <input type="checkbox" id="show-pwd" onchange="document.getElementById('password').type = this.checked ? 'text' : 'password'" />
+              <label for="show-pwd">Show password</label>
+            </div>
+            <a href="forgot-password.html">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">Sign in</button>
+        </form>
+        <a href="../index.html" class="auth-back"><span class="i i-chevron-left"></span>Back to home</a>
       </div>
-      <div class="auth-right">
-        <div class="auth-brand">
-          <div class="auth-brand-logo"><span class="logo-letter">A</span></div>
-          <h2>Acad<span>Portal</span></h2>
-          <p class="univ-name">University of Calabar<br/>Professor Access</p>
-          <p class="auth-brand-desc">
-            Manage your courses, upload lecture materials, grade student submissions and monitor your class performance.
-          </p>
-          <a href="../index.html" class="auth-home-btn">🏠 Home</a>
-          <div class="auth-features">
-            <div class="auth-feature-item">Upload notes & assignments</div>
-            <div class="auth-feature-item">Grade submissions instantly</div>
-            <div class="auth-feature-item">Monitor student progress</div>
-            <div class="auth-feature-item">Manage storage efficiently</div>
-          </div>
-        </div>
-      </div>
+      <aside class="auth-right">
+        <p class="eyebrow">Professor portal</p>
+        <h2>Manage your courses in one place</h2>
+        <p>Publish lecture materials, grade student submissions and keep track of your class.</p>
+        <ul class="auth-features">
+          <li><span class="i i-check"></span>Upload notes and assignments</li>
+          <li><span class="i i-check"></span>Grade submissions with remarks</li>
+          <li><span class="i i-check"></span>See who has and has not submitted</li>
+          <li><span class="i i-check"></span>Export the score archive</li>
+        </ul>
+        <div class="rule"></div>
+        <p class="small">Students should use the <a href="../student/login.html" style="color:#fff">student sign-in page</a>.</p>
+      </aside>
     </div>
   </main>
 
   <script type="module">
-    import { loginUser, redirectIfLoggedIn } from "../js/auth.js";
-    import { showToast, showSpinner, hideSpinner } from "../js/utils.js";
-    import { PROFESSOR_UID } from "../js/firebase-config.js";
+    import { loginUser, redirectIfLoggedIn } from "../js/auth.js?v=2";
+    import { showToast, showSpinner, hideSpinner, alertHtml } from "../js/utils.js?v=2";
+    import { PROFESSOR_UID } from "../js/firebase-config.js?v=2";
 
-    redirectIfLoggedIn(true);
+    redirectIfLoggedIn();
 
-    window.handleLogin = async function() {
+    const btn = document.getElementById("login-btn");
+    const alertArea = document.getElementById("alert-area");
+    const resetBtn = () => { btn.disabled = false; btn.textContent = "Sign in"; };
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
-      const alertArea = document.getElementById("alert-area");
-      const btn = document.getElementById("login-btn");
       alertArea.innerHTML = "";
       if (!email || !password) {
-        alertArea.innerHTML = `<div class="alert alert-danger">❌ Enter your email and password.</div>`;
+        alertArea.innerHTML = alertHtml("danger", "Enter your email and password.");
         return;
       }
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-inline"></span> Logging in...`;
+      btn.innerHTML = `<span class="spinner-inline"></span> Signing in…`;
       showSpinner();
       try {
         const user = await loginUser(email, password);
         if (user.uid !== PROFESSOR_UID) {
-          hideSpinner();
-          btn.disabled = false;
-          btn.innerHTML = `👨‍🏫 Professor Login`;
-          alertArea.innerHTML = `<div class="alert alert-danger">❌ This account does not have professor access. <a href="../student/login.html">Student login →</a></div>`;
+          hideSpinner(); resetBtn();
+          alertArea.innerHTML = `<div class="alert alert-danger">This account does not have professor access. <a href="../student/login.html">Go to the student sign-in page</a>.</div>`;
           return;
         }
-        showToast("Welcome, Professor!", "success");
-        setTimeout(() => { window.location.href = "/professor/dashboard.html"; }, 800);
-      } catch(err) {
-        hideSpinner();
-        btn.disabled = false;
-        btn.innerHTML = `👨‍🏫 Professor Login`;
-        let msg = "Login failed. Please check your credentials.";
-        if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") msg = "Incorrect email or password.";
-        if (err.code === "auth/too-many-requests") msg = "Too many failed attempts. Try again later.";
-        alertArea.innerHTML = `<div class="alert alert-danger">❌ ${msg}</div>`;
+        showToast("Signed in. Opening your dashboard…", "success");
+        setTimeout(() => { window.location.href = "/professor/dashboard.html"; }, 600);
+      } catch (err) {
+        hideSpinner(); resetBtn();
+        let msg = "Sign-in failed. Please check your details and try again.";
+        if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential" || err.code === "auth/user-not-found") msg = "Incorrect email or password.";
+        if (err.code === "auth/too-many-requests") msg = "Too many failed attempts. Please try again later.";
+        if (err.code === "auth/network-request-failed") msg = "Network error. Check your internet connection.";
+        alertArea.innerHTML = alertHtml("danger", msg);
       }
-    };
-    document.addEventListener("keydown", (e) => { if (e.key === "Enter") window.handleLogin(); });
+    });
   </script>
 </body>
 </html>

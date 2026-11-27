@@ -1,16 +1,14 @@
 // =============================================
 // ACADPORTAL — STUDENT.JS
 // All student data operations
-// Now uses Cloudinary instead of Firebase Storage
 // =============================================
 
-import { db, MAX_FILE_SIZE_BYTES } from "./firebase-config.js";
-import { uploadFileToCloudinary, deleteFileFromCloudinary } from "./cloudinary.js";
+import { db, LEVELS } from "./firebase-config.js?v=2";
+import { uploadFileToCloudinary, deleteFileFromCloudinary } from "./cloudinary.js?v=2";
 import {
-  collection, addDoc, updateDoc, getDocs, getDoc,
-  doc, query, where, orderBy, serverTimestamp
+  collection, addDoc, updateDoc, getDocs,
+  doc, query, where, orderBy, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { validateFile, isLateSubmission } from "./utils.js";
 
 // =============================================
 // GET NOTES FOR STUDENT'S LEVEL
@@ -26,14 +24,10 @@ async function getNotesForStudent(level) {
 }
 
 // =============================================
-// INCREMENT DOWNLOAD COUNT
+// INCREMENT DOWNLOAD COUNT (by exactly 1 — the rules allow nothing else)
 // =============================================
 async function recordNoteDownload(noteId) {
-  const ref2 = doc(db, "notes", noteId);
-  const snap = await getDoc(ref2);
-  if (snap.exists()) {
-    await updateDoc(ref2, { downloadCount: (snap.data().downloadCount || 0) + 1 });
-  }
+  await updateDoc(doc(db, "notes", noteId), { downloadCount: increment(1) });
 }
 
 // =============================================
@@ -82,8 +76,9 @@ async function getMySubmissions(studentUid) {
 async function submitAssignment(studentProfile, assignmentData, submissionData) {
   const { file, textContent } = submissionData;
   const { uid, fullName, matricNumber, department, level } = studentProfile;
-  const { id: assignmentId, courseCode, courseTitle, title: assignmentTitle, deadline, submissionCount } = assignmentData;
+  const { id: assignmentId, courseCode, courseTitle, title: assignmentTitle, deadline, status } = assignmentData;
 
+  if (status === "closed") throw new Error("This assignment is closed for submissions.");
   if (!file && !textContent?.trim()) {
     throw new Error("Upload a file or write your submission text.");
   }
@@ -91,8 +86,7 @@ async function submitAssignment(studentProfile, assignmentData, submissionData) 
   let fileUrl = null, fileName = null, fileSize = null, publicId = null;
 
   if (file) {
-    const valid = validateFile(file, MAX_FILE_SIZE_BYTES);
-    if (!valid.ok) throw new Error(valid.msg);
+    // uploadFileToCloudinary checks the file size and type
     const result = await uploadFileToCloudinary(
       file,
       `acadportal/submissions/${level}/${courseCode}/${assignmentId}`
@@ -103,9 +97,8 @@ async function submitAssignment(studentProfile, assignmentData, submissionData) 
     publicId = result.publicId;
   }
 
-  const now = new Date();
   const deadlineDate = deadline?.toDate ? deadline.toDate() : new Date(deadline);
-  const late = now > deadlineDate;
+  const late = new Date() > deadlineDate;
 
   const submissionDoc = {
     studentUid: uid,
@@ -129,28 +122,19 @@ async function submitAssignment(studentProfile, assignmentData, submissionData) 
     remark: null
   };
 
-  // Check if re-uploading
+  // Re-upload replaces the earlier submission
   const existing = await getMySubmission(uid, assignmentId);
   if (existing) {
-    // Delete old Cloudinary file if there was one
-    if (existing.publicId) {
-      await deleteFileFromCloudinary(existing.publicId);
-    }
+    if (existing.publicId) await deleteFileFromCloudinary(existing.publicId);
     await updateDoc(doc(db, "submissions", existing.id), {
       ...submissionDoc,
       updatedAt: serverTimestamp()
     });
     return existing.id;
-  } else {
-    const docRef = await addDoc(collection(db, "submissions"), submissionDoc);
-    // Increment assignment submission count
-    try {
-      await updateDoc(doc(db, "assignments", assignmentId), {
-        submissionCount: (submissionCount || 0) + 1
-      });
-    } catch(e) {}
-    return docRef.id;
   }
+  // (Submission counts are worked out on the professor's side from the submissions themselves.)
+  const docRef = await addDoc(collection(db, "submissions"), submissionDoc);
+  return docRef.id;
 }
 
 // =============================================
@@ -172,7 +156,8 @@ async function getMyScores(studentUid) {
 async function updateStudentProfile(uid, updates) {
   const allowed = ["fullName", "department", "level"];
   const clean = {};
-  allowed.forEach(k => { if (updates[k] !== undefined) clean[k] = updates[k]; });
+  allowed.forEach(k => { if (updates[k] !== undefined) clean[k] = typeof updates[k] === "string" ? updates[k].trim() : updates[k]; });
+  if (clean.level !== undefined && !LEVELS.includes(clean.level)) throw new Error("Select a valid level.");
   await updateDoc(doc(db, "users", uid), clean);
 }
 
